@@ -1,0 +1,6 @@
+sample	role	taxon	merged_fragments	partial_fragments	total_fragments	status	control_status
+mock	mock	Trypanosoma congolense	0	100	100	candidate_review	no_signal_in_labelled_negative
+mock	mock	Trypanosoma godfreyi	100	0	100	divergent_candidate_review	no_signal_in_labelled_negative
+mock	mock	Trypanosoma vivax	100	0	100	divergent_candidate_review	no_signal_in_labelled_negative
+mock	mock	Trypanozoon	100	0	100	candidate_review	no_signal_in_labelled_negative
+negative	negative	Bodo caudatus	30	0	30	unresolved_or_nontarget	signal_in_negative

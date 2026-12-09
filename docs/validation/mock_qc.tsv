@@ -1,0 +1,3 @@
+sample	role	input_pairs	fastp_merged	fastp_unmerged_pairs	fastp_forward_orphans	fastp_reverse_orphans	fastp_discarded_pairs	unknown_insert_pairs	insert_size_evaluated_pairs	insert_size_peak	insert_size_short_pairs	merged_primer_pass	partial_primer_pass	orphan_primer_pass	merged_ee_pass	partial_ee_pass	assigned_merged	assigned_partial	unassigned_after_ee	total_assigned
+mock	mock	420	300	100	0	0	20	100	256	427	0	300	100	0	300	100	300	100	0	400
+negative	negative	50	30	0	0	0	20	0	50	204	20	30	0	0	30	0	30	0	0	30

@@ -1,0 +1,12 @@
+samples: samples.tsv
+reference_fasta: references/its1.fasta
+reference_taxonomy: references/taxonomy.tsv
+outdir: results
+min_length: 100
+max_ee: 5
+min_variant_reads: 4
+map_identity: 0.98
+min_identity: 90
+min_query_coverage: 90
+near_best_fraction: 0.95
+min_candidate_reads: 10
