@@ -1,0 +1,5 @@
+.snakemake/
+__pycache__/
+results/
+samples.tsv
+*.log

@@ -1,0 +1,6 @@
+sample	role	branch	variant	length	denoised_support	assigned_fragments	taxon	assignment	identity	query_coverage	bitscore	near_best_accessions
+mock	mock	merged	merged_dd17ea3a723c0c00873abce7	381	97	100	Trypanozoon	candidate	100.0	100.0	688.0	AF306777.1;D89527.1;JX910373.1;JX910378.1;LC830954.1;PV940743.1;PZ289952.1;PZ289953.1;PZ289954.1;QB070691.1
+mock	mock	merged	merged_123087f29ebcdc341321959a	165	97	100	Trypanosoma vivax	divergent_candidate	94.578	100.0	254.0	LC972265.1
+mock	mock	merged	merged_8277a52b655f66ad555c072f	179	97	100	Trypanosoma godfreyi	divergent_candidate	92.308	100.0	263.0	JN673384.1;MZ147884.1
+mock	mock	partial	partial_40c056182c107bd457d06c11	276	97	100	Trypanosoma congolense	candidate	97.464	100.0	467.0	JN673389.1;PV539459.1
+negative	negative	merged	merged_27ec2dd6dbfb84ae4c499341	158	30	30	Bodo caudatus	non_target	100.0	100.0	286.0	AY028450.1

@@ -1,0 +1,62 @@
+import csv
+import re
+from pathlib import Path
+
+configfile: "config.yaml"
+with open(config["samples"], newline="") as fh:
+    rows = list(csv.DictReader(fh, delimiter="\t"))
+if not rows:
+    raise ValueError("Empty samplesheet")
+samples = {}
+seen_paths = set()
+for row in rows:
+    name = row["sample"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in (".", "..") or name in samples:
+        raise ValueError(f"Invalid or duplicate sample ID: {name}")
+    for mate in ("r1", "r2"):
+        path = Path(row[mate]).resolve()
+        if not path.is_file() or path in seen_paths:
+            raise ValueError(f"Missing or reused FASTQ: {path}")
+        seen_paths.add(path)
+        row[mate] = str(path)
+    for primer in ("forward", "reverse"):
+        if not re.fullmatch("[ACGT]+", row[primer]):
+            raise ValueError(f"Invalid primer for {name}: {primer}")
+    if not 0 <= int(row["spacer"]) <= 8 or row["role"] not in {"sample","negative","positive","mock","unknown"}:
+        raise ValueError(f"Invalid spacer or role for {name}")
+    samples[name] = row
+OUT = config["outdir"].rstrip("/")
+SCRIPT = str(Path(workflow.basedir) / "scripts" / "analyse.py")
+PARAMETERS = ["min_length","max_ee","min_variant_reads","map_identity","min_identity","min_query_coverage","near_best_fraction","min_candidate_reads"]
+OPTIONS = " ".join("--" + k.replace("_","-") + " " + str(float(config[k])) for k in PARAMETERS)
+
+rule all:
+    input: OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
+
+rule analyse:
+    input:
+        r1=lambda w: samples[w.sample]["r1"],
+        r2=lambda w: samples[w.sample]["r2"],
+        ref=config["reference_fasta"],
+        tax=config["reference_taxonomy"],
+        code=SCRIPT
+    output: directory(OUT+"/samples/{sample}")
+    threads: 4
+    params:
+        primer_f=lambda w: samples[w.sample]["forward"],
+        primer_r=lambda w: samples[w.sample]["reverse"],
+        spacer=lambda w: samples[w.sample]["spacer"],
+        role=lambda w: samples[w.sample]["role"],
+        options=OPTIONS
+    shell:
+        "python {input.code:q} sample --r1 {input.r1:q} --r2 {input.r2:q} --reference {input.ref:q} --taxonomy {input.tax:q} "
+        "--sample {wildcards.sample:q} --forward {params.primer_f:q} --reverse {params.primer_r:q} --spacer {params.spacer} "
+        "--role {params.role:q} --out {output:q} --threads {threads} {params.options}"
+
+rule report:
+    input:
+        dirs=expand(OUT+"/samples/{sample}", sample=sorted(samples)),
+        code=SCRIPT
+    output: OUT+"/report.html", OUT+"/taxon_counts.tsv", OUT+"/variants.tsv", OUT+"/qc.tsv", OUT+"/variants.fasta"
+    params: root=OUT, minreads=config["min_candidate_reads"]
+    shell: "python {input.code:q} report --out {params.root:q} --min-candidate-reads {params.minreads} --samples {input.dirs:q}"
