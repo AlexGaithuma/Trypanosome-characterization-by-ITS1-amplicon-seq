@@ -1,0 +1,10 @@
+# Correct classification of the actual analysis source code.
+*.py linguist-language=Python linguist-detectable=true
+*.sh linguist-language=Shell linguist-detectable=true
+workflow/Snakefile linguist-language=Snakemake linguist-detectable=true
+docs/figures/build_figures.py linguist-documentation=false
+# Exclude generated scientific figures and sequence/validation data from code statistics.
+docs/figures/*.svg linguist-generated=true
+*.fasta linguist-detectable=false
+*.tsv linguist-detectable=false
+*.rar linguist-detectable=false
