@@ -1,5 +1,5 @@
 sample	r1	r2	forward	reverse	spacer	role
-Cow01	/home/user/its_project/reads/Cow01_R1.fastq.gz	/home/user/its_project/reads/Cow01_R2.fastq.gz	CGAAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	sample
-Cow02	/home/user/its_project/reads/Cow02_R1.fastq.gz	/home/user/its_project/reads/Cow02_R2.fastq.gz	CGAAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	sample
-Blank01	/home/user/its_project/reads/Blank01_R1.fastq.gz	/home/user/its_project/reads/Blank01_R2.fastq.gz	CGAAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	negative
-Positive01	/home/user/its_project/reads/Positive01_R1.fastq.gz	/home/user/its_project/reads/Positive01_R2.fastq.gz	CGAAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	positive
+Cow01	/home/user/its_project/reads/Cow01_R1.fastq.gz	/home/user/its_project/reads/Cow01_R2.fastq.gz	CGGAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	sample
+Cow02	/home/user/its_project/reads/Cow02_R1.fastq.gz	/home/user/its_project/reads/Cow02_R2.fastq.gz	CGGAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	sample
+Blank01	/home/user/its_project/reads/Blank01_R1.fastq.gz	/home/user/its_project/reads/Blank01_R2.fastq.gz	CGGAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	negative
+Positive01	/home/user/its_project/reads/Positive01_R1.fastq.gz	/home/user/its_project/reads/Positive01_R2.fastq.gz	CGGAAGTTCACCGATATTGC	AGGAAGCCAAGTCATCCATC	2	positive
