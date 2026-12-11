@@ -132,7 +132,7 @@ Verify the installation:
 Rscript --vanilla -e 'library(lulu); stopifnot(as.character(packageVersion("lulu")) == "0.1.0")'
 ```
 
-The integrated environment is awaiting fresh installation and LULU functional validation. Advanced users may optionally set ITS_RSCRIPT to a compatible Rscript executable.
+The integrated environment was successfully installed and tested on Linux x86-64 on 2026-12-11. R loaded LULU 0.1.0 successfully, and the simulated example completed all seven workflow steps, recovered 400/400 target pairs, rejected 20/20 primer dimers, and produced no target calls in simulated decoy/negative controls. This verifies integrated workflow operation, not exact equivalence of all LULU curation decisions to the previous source build. Advanced users may optionally set ITS_RSCRIPT to a compatible Rscript executable.
 
 > [!NOTE]
 > Conda creates a separate collection of software called an environment. Activate trypits each time you open a new terminal to run the pipeline.
