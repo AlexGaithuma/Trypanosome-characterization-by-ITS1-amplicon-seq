@@ -193,7 +193,7 @@ A sample sheet is a small table that tells the software which files belong to wh
 | sample | Unique name; letters, numbers, dots, underscores or hyphens | Cow01 |
 | r1 | Full path to the first FASTQ file | /home/user/its_project/reads/Cow01_R1.fastq.gz |
 | r2 | Full path to the matching second FASTQ file | /home/user/its_project/reads/Cow01_R2.fastq.gz |
-| forward | Forward PCR primer, written 5′ to 3′ | CGAAAGTTCACCGATATTGC |
+| forward | Forward PCR primer, written 5′ to 3′ | CGGAAGTTCACCGATATTGC |
 | reverse | Reverse PCR primer, written 5′ to 3′, not reverse-complemented | AGGAAGCCAAGTCATCCATC |
 | spacer | Number of leading diversity bases before each primer, 0–8 | 2 |
 | role | Sample or control category | sample |
@@ -214,7 +214,7 @@ This shortened table is for explanation only. The actual TSV must include all se
 Keep the original FASTQ files unchanged. From the software folder, generate a sample sheet using the included manifest tool:
 
 ```bash
-python workflow/scripts/manifest.py /path/to/reads --profile aits
+python workflow/scripts/manifest.py /path/to/reads --profile aits_table1
 ```
 
 Replace /path/to/reads with the real folder containing your FASTQ files. The command writes samples.tsv and automatically pairs supported R1/R2 filenames. It refuses to overwrite an existing sheet.
@@ -238,17 +238,48 @@ For future metadata-based reporting, keep a separate table of sample ID, host, l
 > [!IMPORTANT]
 > Check that all seven columns are present, sample IDs are unique, paths exist, every R1 has the correct R2, and primer sequences match your experiment. Use absolute paths in the current launcher.
 
-### Available primer profiles
+### 🧬 Published trypanosome ITS primers
 
-| Profile | Forward (5′–3′) | Reverse (5′–3′) | Leading spacer bases |
-|---|---|---|---:|
-| aits | CGAAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
-| aits_table1 | CGGAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
-| zimbabwe | GGAAGCAAAAGTCGTAACAAGG | AGGAAGCCAAGTCATCCATC | 2 |
+Use the primer names from your laboratory records and the original publication. All sequences below are written 5′–3′. The forward and reverse columns in samples.tsv contain sequences, not primer names.
 
-The first and third profiles reflect observed read prefixes. The second reflects the published core primer. Choose the actual primers used in your experiment, not simply the closest name.
+| Published forward / reverse names | Forward sequence | Reverse sequence | Source and assay |
+|---|---|---|---|
+| AITSF / AITSR | CGGAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | [Gaithuma et al. 2019, Table 1](https://doi.org/10.1371/journal.pntd.0006842.t001); ITS1 |
+| ITS1 CF / ITS1 BR | CCGGAAGTTCACCGATATTG | TTGCTGCGTTCTTCAACGAA | Njiru et al. 2005; [sequence confirmation](https://pmc.ncbi.nlm.nih.gov/articles/PMC2615751/); ITS1 |
+| ITS1 / ITS2 | GATTACGTCCCTGCCATTTG | TTGTTCGCTATCGGTCTTCC | Cox et al. 2005; outer nested ITS assay |
+| ITS3 / ITS4 | GGAAGCAAAAGTCGTAACAAGG | TGTTTTCTTTTCCTCCGCTG | Cox et al. 2005; inner nested ITS assay |
+| ITS1-OutF / ITS1-OutR | TGCAATTATTGGTCGCGC | CTTTGCTGCGTTCTT | [Adams et al. 2006](https://doi.org/10.1016/j.actatropica.2006.10.002); outer nested ITS1, names as reported in subsequent studies |
+| ITS1-InF / ITS1-InR | TAGAGGAAGCAAAAG | AAGCCAAGTCATCCATCG | Adams et al. 2006; inner nested ITS1, names as reported in subsequent studies |
 
-For custom non-degenerate primers, use the manifest tool's custom profile with --forward, --reverse and --spacer. Use --help for its arguments. Analyze different assay designs separately when comparing variants with LULU.
+Cox primer sequences and nesting order are independently documented in [Ahmed et al. 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2615751/). The Adams sequences and aliases above are documented in [Weber et al. 2019, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC6792248/) (ITS1-out1/out2 and ITS1-in1/in2). Primer names can differ between papers: always compare the actual sequences.
+
+### Built-in profiles and historical read configurations
+
+| Software profile | Primer identity | Forward sequence | Reverse sequence | Spacer |
+|---|---|---|---|---:|
+| aits_table1 | Published AITSF / AITSR | CGGAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
+| aits | Observed AITSF-like read prefix / AITSR | CGAAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
+| zimbabwe | ITS3 / AITSR hybrid observed in historical local reads | GGAAGCAAAAGTCGTAACAAGG | AGGAAGCCAAGTCATCCATC | 2 |
+
+The observed AITSF-like sequence differs at base 3 from the published AITSF. It is not a newly published primer. The ITS3/AITSR combination is not the published Cox ITS3/ITS4 pair. Historical profile keys are retained to avoid breaking existing commands.
+
+For a new library made with the published AITSF/AITSR pair and two leading diversity bases, use:
+
+```bash
+python workflow/scripts/manifest.py /path/to/reads --profile aits_table1
+```
+
+For ITS1 CF/ITS1 BR, for example, if reads start directly at the primers with no leading spacer:
+
+```bash
+python workflow/scripts/manifest.py /path/to/reads --profile custom --forward CCGGAAGTTCACCGATATTG --reverse TTGCTGCGTTCTTCAACGAA --spacer 0
+```
+
+The spacer is a sequencing-library property, not an intrinsic property of the published primer. Check your actual reads and library design. For nested PCR, enter the pair that produced the sequenced amplicon, not automatically the outer pair.
+
+> [!IMPORTANT]
+> The literature catalogue documents published assays, not validated pipeline compatibility. Cox outer/inner ITS assays may span regions beyond ITS1; reference coverage and trimming must be checked before use. The Adams and CF/BR pairs have not yet passed assay-specific pipeline acceptance. Custom non-degenerate sequences can be entered, but successful input parsing does not establish biological accuracy. Analyze distinct assays separately and test known controls before scaling.
+
 
 ## 7. Run your samples
 
