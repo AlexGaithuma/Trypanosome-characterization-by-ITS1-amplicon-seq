@@ -5,15 +5,18 @@ from pathlib import Path
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("directory", type=Path)
-p.add_argument("--profile", choices=["aits", "aits_table1", "zimbabwe", "custom"], required=True)
+aliases = {"aits_table1": "AITSF_AITSR", "aits": "AITSF_variant_AITSR", "zimbabwe": "ITS3_AITSR"}
+p.add_argument("--profile", type=lambda name: aliases.get(name, name),
+               choices=["AITSF_AITSR", "AITSF_variant_AITSR", "ITS3_AITSR", "custom"],
+               required=True, help="Published AITSF/AITSR, historical read configurations, or custom primers.")
 p.add_argument("--forward")
 p.add_argument("--reverse")
 p.add_argument("--spacer", type=int)
 p.add_argument("--output", type=Path, default=Path("samples.tsv"))
 a = p.parse_args()
-profiles = {"aits": ("CGAAAGTTCACCGATATTGC", "AGGAAGCCAAGTCATCCATC", 2),
-            "aits_table1": ("CGGAAGTTCACCGATATTGC", "AGGAAGCCAAGTCATCCATC", 2),
-            "zimbabwe": ("GGAAGCAAAAGTCGTAACAAGG", "AGGAAGCCAAGTCATCCATC", 2)}
+profiles = {"AITSF_variant_AITSR": ("CGAAAGTTCACCGATATTGC", "AGGAAGCCAAGTCATCCATC", 2),
+            "AITSF_AITSR": ("CGGAAGTTCACCGATATTGC", "AGGAAGCCAAGTCATCCATC", 2),
+            "ITS3_AITSR": ("GGAAGCAAAAGTCGTAACAAGG", "AGGAAGCCAAGTCATCCATC", 2)}
 f, r, spacer = profiles.get(a.profile, (None, None, None))
 f, r = a.forward or f, a.reverse or r
 spacer = a.spacer if a.spacer is not None else spacer
