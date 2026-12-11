@@ -1,6 +1,25 @@
-# Trypanosome ITS1 sequence analysis
+<div align="center">
 
-**Find trypanosome DNA in your samples and understand the results.**
+# 🧬 Trypanosome ITS1 sequence analysis
+
+### From sequencing files to meaningful parasite DNA evidence
+
+![Research use](https://img.shields.io/badge/Use-Research-0072B2)
+![Input](https://img.shields.io/badge/Input-Paired_FASTQ-E69F00)
+![Platform](https://img.shields.io/badge/Platform-Linux-009E73)
+![Development](https://img.shields.io/badge/v4-Under_development-CC79A7)
+
+**[Start here](#1-what-does-this-software-do) · [Computer setup](#4-install-the-current-workflow) · [Try an example](#5-try-the-example) · [Prepare samples](#6-prepare-your-own-samples) · [Understand results](#8-open-and-understand-your-results)**
+
+</div>
+
+| 🔵 Learn | 🟠 Prepare | 🟢 Analyze | 🟣 Understand |
+|---|---|---|---|
+| What ITS1 tells you | Choose files and primers | Run the example, then your samples | Review evidence and controls |
+
+> [!TIP]
+> New to bioinformatics? You do not need to write a program. Follow the numbered steps in order. Commands are intended for a Linux terminal, not an Excel cell or an R console.
+
 
 > Development branch: new features are not yet validated. For the tested paired-end workflow, use the [stable release](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/releases/tag/v3.0.0).
 
@@ -82,7 +101,35 @@ Reads that do not overlap can still contain useful information. The workflow ret
 
 ## 4. Install the current workflow
 
-On Linux, with Conda installed, open a terminal in the extracted software directory:
+### 🖥️ Choose your computer
+
+| Computer | How to use it | Current validation |
+|---|---|---|
+| Linux desktop or laptop (x86-64) | Open Terminal and install Conda | Linux HPC engine tested; desktop installation not separately tested |
+| Windows 10/11 | Install Ubuntu using [WSL 2](https://learn.microsoft.com/windows/wsl/install); use its Ubuntu terminal | Not yet tested |
+| Mac with Intel processor | Prefer a Linux server or Linux virtual machine | Native macOS not yet tested |
+| Mac with Apple silicon | Prefer a remote x86-64 Linux server | ARM installation not yet tested |
+| University HPC or Linux workstation | Connect using SSH; follow local resource and job policies | Linux HPC engine tested |
+| Chromebook or tablet | Use a remote Linux computer if available | Not a supported native installation |
+
+A starting estimate for a small teaching example is 4 CPU threads, 8 GB RAM and 10–20 GB free disk space for tools and data. These are planning estimates, not measured minimum requirements. Large studies require more storage and memory. Start with the small example before processing your entire study.
+
+### 📦 Download the software
+
+Install [Miniforge](https://github.com/conda-forge/miniforge) for your Linux architecture using its official instructions. Close and reopen your terminal after installation. Check that `conda --version` works.
+
+Download the [development ZIP](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/archive/refs/heads/development/v4.0.0.zip) or use Git:
+
+```bash
+git clone --branch development/v4.0.0 https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq.git
+cd Trypanosome-characterization-by-ITS1-amplicon-seq
+```
+
+If using the ZIP, extract it and open a terminal inside the extracted folder instead. Use `pwd` to see your current folder and `ls` to list files. You should see Run.sh and environment.yml.
+
+### 🧰 Install the analytical tools
+
+Run the following commands one at a time:
 
 ```bash
 conda env create -f environment.yml
@@ -91,7 +138,17 @@ conda activate trypits
 
 R with LULU 0.1.0 is also required. Install LULU from its [source repository](https://github.com/tobiasgf/lulu) into a compatible R environment. If Rscript is not on your PATH, set ITS_RSCRIPT to its full executable path.
 
-A fully integrated installation is under development.
+A fully integrated installation is under development. If you already have R and the R package remotes installed, the pinned LULU source can be installed with:
+
+```bash
+Rscript -e 'remotes::install_github("tobiasgf/lulu@50187ba")'
+Rscript -e 'stopifnot(requireNamespace("lulu", quietly=TRUE))'
+```
+
+If R is in another environment, set ITS_RSCRIPT to its actual absolute path. Do not copy a path from another person's computer. The installation is not yet a verified one-command setup.
+
+> [!NOTE]
+> Conda creates a separate collection of software called an environment. Activate trypits each time you open a new terminal to run the pipeline.
 
 ## 5. Try the example
 
@@ -105,13 +162,81 @@ This is a computational example, not an experimental infection dataset.
 
 ## 6. Prepare your own samples
 
-Keep the original FASTQ files unchanged. Generate a sample sheet using the included manifest tool:
+### 🔵 Step A — Organize the sequencing files
+
+Ask your sequencing provider for demultiplexed paired-end FASTQ files. Demultiplexed means that reads have already been separated by sample. FASTQ files contain DNA letters and quality scores. The suffix .gz means the file is compressed; you do not need to decompress it.
+
+Example folder (illustrative names):
+
+```text
+its_project/
+  reads/
+    Cow01_R1.fastq.gz
+    Cow01_R2.fastq.gz
+    Cow02_R1.fastq.gz
+    Cow02_R2.fastq.gz
+    Blank01_R1.fastq.gz
+    Blank01_R2.fastq.gz
+    Positive01_R1.fastq.gz
+    Positive01_R2.fastq.gz
+  samples.tsv
+```
+
+R1 and R2 are the two reads from opposite ends of the same DNA fragment. They must belong to the same sample and sequencing library. Never duplicate R1 to create a missing R2. If a sample was sequenced across multiple lanes, combine corresponding lanes correctly before generating the sheet.
+
+### 🟠 Step B — Understand the sample sheet
+
+A sample sheet is a small table that tells the software which files belong to which sample and which PCR primers were used. Each row represents one paired sequencing unit. The first row contains seven exact column names.
+
+| Column | Meaning | Example |
+|---|---|---|
+| sample | Unique name; letters, numbers, dots, underscores or hyphens | Cow01 |
+| r1 | Full path to the first FASTQ file | /home/user/its_project/reads/Cow01_R1.fastq.gz |
+| r2 | Full path to the matching second FASTQ file | /home/user/its_project/reads/Cow01_R2.fastq.gz |
+| forward | Forward PCR primer, written 5′ to 3′ | CGAAAGTTCACCGATATTGC |
+| reverse | Reverse PCR primer, written 5′ to 3′, not reverse-complemented | AGGAAGCCAAGTCATCCATC |
+| spacer | Number of leading diversity bases before each primer, 0–8 | 2 |
+| role | Sample or control category | sample |
+
+**[Download the editable sample-sheet example](examples/samples.example.tsv)** — contains four illustrative rows. Replace every example path and confirm the primer settings before running. The example does not contain actual sequencing files.
+
+| Sample | R1 filename | R2 filename | Role |
+|---|---|---|---|
+| Cow01 | Cow01_R1.fastq.gz | Cow01_R2.fastq.gz | sample |
+| Cow02 | Cow02_R1.fastq.gz | Cow02_R2.fastq.gz | sample |
+| Blank01 | Blank01_R1.fastq.gz | Blank01_R2.fastq.gz | negative |
+| Positive01 | Positive01_R1.fastq.gz | Positive01_R2.fastq.gz | positive |
+
+This shortened table is for explanation only. The actual TSV must include all seven columns and absolute file paths.
+
+### 🟢 Step C — Generate the sheet automatically
+
+Keep the original FASTQ files unchanged. From the software folder, generate a sample sheet using the included manifest tool:
 
 ```bash
 python workflow/scripts/manifest.py /path/to/reads --profile aits
 ```
 
-Open samples.tsv in a spreadsheet editor or text editor. Confirm the sample names, R1 and R2 paths, primers, spacer length and sample roles. Roles include sample, positive, negative, mock and unknown.
+Replace /path/to/reads with the real folder containing your FASTQ files. The command writes samples.tsv and automatically pairs supported R1/R2 filenames. It refuses to overwrite an existing sheet.
+
+### 🟣 Step D — Edit and save the sheet
+
+Open samples.tsv in Excel, LibreOffice Calc or a plain text editor. Select **Tab** as the delimiter when importing. Keep the header unchanged, use one row per sequencing unit, and save as tab-separated text (.tsv), not .xlsx or comma-separated CSV. If Excel adds .txt, rename the saved file to samples.tsv. Avoid automatic conversion of sample identifiers to dates or numbers.
+
+| Role | Use it for |
+|---|---|
+| sample | Your biological specimen |
+| negative | Extraction blank or no-template control |
+| positive | Known positive control |
+| mock | Artificial mixture with known contents |
+| unknown | Role not yet known; review before analysis |
+
+The manifest initially labels samples unknown. Edit the roles to reflect your experiment. Do not label a sample negative merely because you expect no infection.
+
+For future metadata-based reporting, keep a separate table of sample ID, host, location, date, treatment and other relevant fields. General-purpose metadata analysis is not yet implemented. Do not add invented metadata.
+
+> [!IMPORTANT]
+> Check that all seven columns are present, sample IDs are unique, paths exist, every R1 has the correct R2, and primer sequences match your experiment. Use absolute paths in the current launcher.
 
 ### Available primer profiles
 
@@ -165,6 +290,31 @@ A fragment count is not a parasite count. Variant counts and fragment counts are
 
 See [scientific methods](docs/SCIENCE.md), [reference provenance](references/README.md) and [computational acceptance](RELEASE_STATUS.md). Historical study reproduction and upgrade procedures belong in separate documentation.
 
-## 10. License
+## 10. Troubleshooting and glossary
+
+| What you see | What to check |
+|---|---|
+| conda: command not found | Install Miniforge and reopen your terminal |
+| Missing required tool | Activate trypits and check installation |
+| No complete pairs or missing mates | Confirm matching filenames and both files exist |
+| Sample sheet already exists | Edit the existing sheet or choose a new output name |
+| Missing or reused FASTQ | Correct paths; do not assign one file to multiple samples |
+| No target evidence | Review quality, primers, reference coverage and controls; do not conclude infection is absent |
+| Interrupted analysis | Repeat the same command with the same paths and settings; Snakemake can reuse completed jobs |
+
+| Term | Simple meaning |
+|---|---|
+| ITS1 | A DNA region used to help distinguish organisms |
+| Amplicon | DNA copied by PCR |
+| Primer | Short DNA sequence used to start PCR |
+| Insert size | Length of the sequenced DNA fragment; overlap-based estimates are not available for every fragment |
+| Variant | A representative DNA sequence found in the reads |
+| Chimera | A possible artificial sequence made from different templates |
+| Taxon | A named biological group |
+| Metadata | Information describing a sample |
+| TSV | A text table with columns separated by tabs |
+| FASTA | DNA sequences with names, without per-base quality scores |
+
+## 11. License
 
 See [LICENSE](LICENSE).
