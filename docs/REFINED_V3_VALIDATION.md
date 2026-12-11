@@ -1,0 +1,36 @@
+# Refined v3.0 — development validation gate
+
+Status: pilot only, not a release. Published v3.0.0 and its assets are unchanged.
+
+Objective: recover credible ITS1 evidence in low-abundance and mixed-marker libraries independently of the ASV curation pathway, preserving specificity and existing graphical reports. No confirmed-infection claim without adequate controls.
+
+## Real-read audit, 2026-12-11
+
+The bundled archive was extracted locally and all 130 paired libraries were scanned without rerunning the analytical pipeline. Sample outcomes were joined to the completed example's sample_detection.tsv. The audit uses the actual primer sequences from the sample sheet and exact 515F/806R motifs (original/updated variants) in the first 36 bases. The counts describe marker signatures, not organism identities.
+
+| Metric | All libraries | No target-labelled fragments |
+|---|---:|---:|
+| Libraries | 130 | 37 |
+| Raw pairs | 106479 | 5112 |
+| Both expected ITS1 primers | 80610 | 38 |
+| Both 16S V4 primer motifs | 2594 | 1054 |
+| Neither complete primer pair | 23275 | 4020 |
+| ITS1 paired motifs, bounded insert <100 bp | 68485 | 36 |
+| ITS1 paired motifs, bounded insert >=100 bp | 3118 | 1 |
+| ITS1 paired motifs, neither mate bounded | 9007 | 1 |
+
+All 36 short bounded products in the zero-target libraries had inserts of 6–11 bases on manual inspection. The 172-base bounded insert in ZW14 had only short local matches in the existing 205-reference panel (best alignment 27 identities, 3 mismatches, 2 gap bases); it is not a credible species call. The remaining non-short primer-associated fragments inspected in ZW15 had short primer-trimmed sequences (21–31 bases) and insufficient evidence for a specific ITS1 assignment. This does not establish that other reads lack ITS1, nor does it prove the absence of infection.
+
+Reproduce on the existing results and extracted reads (from the repository root):
+
+```bash
+python workflow/scripts/primer_audit.py example_results/results/samples.tsv marker_audit.tsv
+```
+
+For relocated FASTQs, append `--reads-dir /path/to/reads`. The script refuses to overwrite a prior audit and checks paired read IDs and fragment accounting. Tested script blob f5eee27112c37b9dee02533fd4cba8e878d529fc. Output SHA256 for the bundled run: 29928470d15c30028efc5128e1cb5f6eac9722b04ae0016e6748b5d60be2b2ad.
+
+## Next acceptance gate
+
+Use published, sample-linked positive controls, mixed controls, replicate and faint-band observations from Gaithuma et al. (2019), DOI 10.1371/journal.pntd.0006842. Gel excision was performed on pooled indexed libraries; do not treat every library as a confirmed positive. The original study used a broad nt search and retained forward reads when pairs could not merge. Compare baseline calls with independent sequence evidence on a small real panel, including non-target reads and negative controls. Do not broaden production thresholds, force species calls, or scale a method that has not shown credible biological improvement. Do not reuse the study-derived ASVs as independent held-out reference truth. Direct non-gel sequencing remains a separate application requiring experimental validation.
+
+16S primer reference: Walters et al. (2016), DOI 10.1128/mSystems.00009-15. Marker signatures alone cannot establish the origin of these reads.
