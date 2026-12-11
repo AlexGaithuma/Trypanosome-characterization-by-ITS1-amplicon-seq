@@ -1,5 +1,43 @@
 # Changelog
 
+## 3.0.0 — 2026-12-11
+
+Stable research-use release based on the accepted RC7 implementation.
+
+### Added and improved
+
+- Adaptive paired-fragment refinement using primer-bounded
+  sequence evidence and observed insert-size information.
+- Competitive taxonomic assignment with explicit ambiguous,
+  divergent, non-target and trace evidence.
+- Expanded reference coverage, including three independently
+  sourced T. vivax accessions.
+- Cohort-level dereplication and cached repeated paired calls
+  without changing original fragment abundance.
+- Exploratory native LULU comparisons within compatible
+  taxonomic, length and evidence groups.
+- Exact accession-based metadata integration.
+- Incremental reference upgrade from completed RC6 results,
+  preserving unaffected QC and sequence-generation stages.
+- Expanded reproducible computational acceptance tests.
+
+### Computational acceptance
+
+- Held-out challenge: 150/150 target fragments recovered.
+- Equal-abundance challenge: 400/400 target fragments recovered.
+- Primer-dimer-like fragments: 20/20 rejected.
+- Simulated negative control: zero target assignments.
+- Five-fragment minority evidence retained as trace evidence.
+- 22 Python tests and eight Snakemake steps passed.
+- Native benchmark runtime approximately seven seconds.
+
+### Limitations
+
+Research use only. Computational acceptance does not establish
+field diagnostic performance, quantitative parasite abundance
+or independent biological validation.
+
+
 ## 2.0.0 — 2026-12-09
 
 Major research-use update to the 2019 ITS1 amplicon workflow.

@@ -1,3 +1,5 @@
+> **Historical document:** This proposal describes the v2.0.0 development stage. Consult the current README and SCIENCE.md for the v3.0.0 implementation.
+
 # Adaptive ITS1 length handling and conservative variant curation
 
 **Status: proposed next-method validation; not enabled in v2.0.0.** Current released analysis is unchanged. The per-sample computational length fingerprints on the README are observed fastp pilot QC, not new diagnostic data.

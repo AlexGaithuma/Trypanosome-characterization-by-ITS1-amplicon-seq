@@ -12,3 +12,12 @@ Run `python references/build_panel.py references/source_records.fasta` to reprod
 Panel broadening included *T. vivax*, *T. godfreyi*, *T. congolense*, *T. simiae*, *T. brucei*, *T. theileri*, *T. equiperdum*, *T. rangeli*, *T. cruzi*, *Bodo caudatus* and *Leishmania donovani*. The NCBI search for *T. suis* returned no targeted ITS1 sequences under the applied criteria, so its coverage was not demonstrated.
 
 To adapt to new regions or marker designs, supply matching reference FASTA and accession/taxon TSV (unique IDs, accession and taxon columns required). Include independently authenticated species, within-species variants, sympatric non-targets and any known assay cross-amplification products. Do not relabel a sequence solely on one top hit or on insert length. If the reference includes other genera, their identities are retained as non-target results. Re-evaluate the classifier with held-out lineages and laboratory controls.
+
+RC7 includes three independent T. vivax accessions (KM391825.1, KM391821.1,
+MW689621.1) selected based on full-query matches to previously divergent
+Hurungwe variants. The 202 earlier reference sequences remain byte-identical.
+The two Ethiopian isolates are from a study of rDNA heterogeneity (Fikru et
+al., 2016, doi:10.1016/j.vetpar.2016.02.013). The panel excludes the original
+publication's MK131764–MK132190 accessions. This extension was selected using
+the study data, so the improved assignment tiers are not an independent
+held-out accuracy estimate. See docs/validation/rc6_reference_extension_summary.tsv.

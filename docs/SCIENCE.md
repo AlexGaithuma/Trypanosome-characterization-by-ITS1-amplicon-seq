@@ -115,3 +115,27 @@ Do not infer diagnostic sensitivity/specificity or publish epidemiological preva
 8. Marsela M et al. 2020. Molecular identification of trypanosomes in cattle in Malawi using PCR and nanopore sequencing. *Parasite* 27:46. [DOI](https://doi.org/10.1051/parasite/2020043). ITS sequencing and separate SRA confirmation.
 9. Squarre D et al. 2020. Diversity of trypanosomes in wildlife of the Kafue ecosystem, Zambia. *Int J Parasitol Parasites Wildl* 12:34–41. [DOI](https://doi.org/10.1016/j.ijppaw.2020.04.005). Expanded application to wildlife and orthogonal SRA evidence.
 10. [NCBI BLAST+](https://blast.ncbi.nlm.nih.gov/Blast.cgi), [NCBI GenBank](https://www.ncbi.nlm.nih.gov/genbank/), and [nf-core/ampliseq documentation](https://nf-co.re/ampliseq/).
+
+## RC5 end-to-end execution
+The production study launcher does not execute separate benchmarks. Paired
+fragment classification uses local indexed BLAST+ with multithreading,
+dereplication and cached pair classifications. The database backend has not
+yet been compared on all real reads. Existing provisional thresholds and
+distinct full/partial evidence remain; fixed overlap settings are not proof of
+adaptive insert-size processing. Evaluate actual recovery, ambiguous taxa,
+minority infections, LULU changes and independent controls after execution.
+
+## RC6 refinement
+
+A stricter expected-error cap is applied only to exclusively R2-supported
+fragment assignments, not to merged/paired evidence. Retain the longest
+prefix of the previously aligned, primer-trimmed sequence with cumulative
+Phred-derived expected errors <=2. New prefixes of at least 100 nt are
+dereplicated and classified using native BLAST+; require consistent taxon,
+>=95% identity, >=90% query coverage, appropriate reference orientation, and
+competitive near-best agreement. Inadequate or changed labels remain
+unresolved with explicit reasons. Weak-mate veto is relaxed only when the
+informative mate meets the same strong alignment requirements and the other
+mate lacks a credible near-best alignment. Same-taxon incompatible placement
+is not forced. Counts are fragment-level, one per original pair. The original
+calls and ASV/LULU outputs are preserved separately. See RELEASE_STATUS.md.

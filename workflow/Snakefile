@@ -30,8 +30,12 @@ SCRIPT = str(Path(workflow.basedir) / "scripts" / "analyse.py")
 PARAMETERS = ["min_length","max_ee","min_variant_reads","map_identity","min_identity","min_query_coverage","near_best_fraction","min_candidate_reads"]
 OPTIONS = " ".join("--" + k.replace("_","-") + " " + str(float(config[k])) for k in PARAMETERS)
 
+DIAG = str(Path(workflow.basedir) / "scripts" / "diagnostic_fast.py")
+LEGACY = str(Path(workflow.basedir) / "scripts" / "diagnostic.py")
+COMP = str(Path(workflow.basedir) / "scripts" / "competitive.py")
+
 rule all:
-    input: OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
+    input: OUT + "/fragment_evidence_refined", OUT + "/sample_detection.tsv", OUT + "/curated_asv_counts.tsv", OUT + "/curated_asvs.fasta", OUT + "/lulu_comparison.tsv", OUT + "/fragment_evidence/taxon_evidence.tsv", OUT + "/fragment_evidence/fragment_calls.tsv", OUT + "/fragment_evidence/preparation.tsv", OUT + "/fragment_evidence/primer_bounded_lengths.tsv", OUT + "/fragment_evidence/queries.fasta", OUT + "/fragment_evidence/optimization.tsv", OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
 
 rule analyse:
     input:
@@ -39,7 +43,7 @@ rule analyse:
         r2=lambda w: samples[w.sample]["r2"],
         ref=config["reference_fasta"],
         tax=config["reference_taxonomy"],
-        code=SCRIPT
+        code=SCRIPT, comp=COMP
     output: directory(OUT+"/samples/{sample}")
     threads: 4
     params:
@@ -60,3 +64,28 @@ rule report:
     output: OUT+"/report.html", OUT+"/taxon_counts.tsv", OUT+"/variants.tsv", OUT+"/qc.tsv", OUT+"/variants.fasta"
     params: root=OUT, minreads=config["min_candidate_reads"]
     shell: "python {input.code:q} report --out {params.root:q} --min-candidate-reads {params.minreads} --samples {input.dirs:q}"
+
+rule fragment_evidence:
+    input:
+        sheet=config["samples"], ref=config["reference_fasta"], tax=config["reference_taxonomy"], code=DIAG, comp=COMP, legacy=LEGACY,
+        reads=[r[m] for r in samples.values() for m in ("r1","r2")]
+    output: OUT+"/fragment_evidence/taxon_evidence.tsv", OUT+"/fragment_evidence/fragment_calls.tsv", OUT+"/fragment_evidence/preparation.tsv", OUT+"/fragment_evidence/primer_bounded_lengths.tsv", OUT+"/fragment_evidence/queries.fasta", OUT+"/fragment_evidence/optimization.tsv", OUT+"/fragment_evidence/hits.tsv"
+    params: out=OUT+"/fragment_evidence", backend=config["diagnostic_backend"]
+    threads: 16
+    shell: "python {input.code:q} {input.sheet:q} {input.ref:q} {input.tax:q} {params.out:q} --threads {threads} --backend {params.backend:q}"
+
+rule refine_fragments:
+    input:
+        sheet=config["samples"], ref=config["reference_fasta"], tax=config["reference_taxonomy"], code=str(Path(workflow.basedir)/"scripts/refine_fragments.py"), comp=COMP, legacy=LEGACY, diag=DIAG,
+        calls=OUT+"/fragment_evidence/fragment_calls.tsv", hits=OUT+"/fragment_evidence/hits.tsv", queries=OUT+"/fragment_evidence/queries.fasta", evidence=OUT+"/fragment_evidence/taxon_evidence.tsv",
+        reads=[r["r2"] for r in samples.values()]
+    output: directory(OUT+"/fragment_evidence_refined")
+    params: source=OUT+"/fragment_evidence"
+    threads: 8
+    shell: "python {input.code:q} --sheet {input.sheet:q} --source {params.source:q} --out {output:q} --ref {input.ref:q} --tax {input.tax:q} --threads {threads}"
+
+rule finalize:
+    input: OUT+"/variants.tsv", OUT+"/variants.fasta", OUT+"/qc.tsv", OUT+"/fragment_evidence_refined", code=str(Path(workflow.basedir)/"scripts/finalize.py"), rcode=str(Path(workflow.basedir)/"scripts/curate.R")
+    output: OUT+"/sample_detection.tsv", OUT+"/curated_asv_counts.tsv", OUT+"/curated_asvs.fasta", OUT+"/lulu_comparison.tsv"
+    params: root=OUT
+    shell: "python {input.code:q} {params.root:q}"
