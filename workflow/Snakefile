@@ -35,7 +35,7 @@ LEGACY = str(Path(workflow.basedir) / "scripts" / "diagnostic.py")
 COMP = str(Path(workflow.basedir) / "scripts" / "competitive.py")
 
 rule all:
-    input: OUT + "/fragment_evidence_refined", OUT + "/sample_detection.tsv", OUT + "/curated_asv_counts.tsv", OUT + "/curated_asvs.fasta", OUT + "/lulu_comparison.tsv", OUT + "/fragment_evidence/taxon_evidence.tsv", OUT + "/fragment_evidence/fragment_calls.tsv", OUT + "/fragment_evidence/preparation.tsv", OUT + "/fragment_evidence/primer_bounded_lengths.tsv", OUT + "/fragment_evidence/queries.fasta", OUT + "/fragment_evidence/optimization.tsv", OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
+    input: OUT + "/visual_results", OUT + "/fragment_evidence_refined", OUT + "/sample_detection.tsv", OUT + "/curated_asv_counts.tsv", OUT + "/curated_asvs.fasta", OUT + "/lulu_comparison.tsv", OUT + "/fragment_evidence/taxon_evidence.tsv", OUT + "/fragment_evidence/fragment_calls.tsv", OUT + "/fragment_evidence/preparation.tsv", OUT + "/fragment_evidence/primer_bounded_lengths.tsv", OUT + "/fragment_evidence/queries.fasta", OUT + "/fragment_evidence/optimization.tsv", OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
 
 rule analyse:
     input:
@@ -89,3 +89,11 @@ rule finalize:
     output: OUT+"/sample_detection.tsv", OUT+"/curated_asv_counts.tsv", OUT+"/curated_asvs.fasta", OUT+"/lulu_comparison.tsv"
     params: root=OUT
     shell: "python {input.code:q} {params.root:q}"
+
+rule visual_results:
+    input:
+        OUT+"/qc.tsv", OUT+"/variants.tsv", OUT+"/variants.fasta", OUT+"/sample_detection.tsv", OUT+"/fragment_evidence_refined", OUT+"/fragment_evidence/preparation.tsv", OUT+"/fragment_evidence/primer_bounded_lengths.tsv", OUT+"/lulu_comparison.tsv", OUT+"/curated_asv_counts.tsv", OUT+"/curated_asvs.fasta",
+        code=str(Path(workflow.basedir)/"scripts/visual_report.py"), helper=str(Path(workflow.basedir)/"scripts/enhance.py")
+    output: directory(OUT+"/visual_results")
+    params: root=OUT
+    shell: "python {input.code:q} --input {params.root:q} --output {output:q}/report.html"
