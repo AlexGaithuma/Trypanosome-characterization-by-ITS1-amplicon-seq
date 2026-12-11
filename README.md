@@ -370,7 +370,13 @@ See [scientific methods](docs/SCIENCE.md), [reference provenance](references/REA
 
 ## 11. Citation, support and license
 
-If you use this software in research, cite the [original study](https://doi.org/10.1371/journal.pntd.0006842), the analytical tools above and the exact software release or Git commit you used. Record the primer sequences, reference version and analysis settings.
+### How to cite this software
+
+If you use this software in research, please cite the original study (APA 7th edition):
+
+Gaithuma, A. K., Yamagishi, J., Martinelli, A., Hayashida, K., Kawai, N., Marsela, M., & Sugimoto, C. (2019). A single test approach for accurate and sensitive detection and taxonomic characterization of trypanosomes by comprehensive analysis of internal transcribed spacer 1 amplicons. *PLOS Neglected Tropical Diseases, 13*(2), Article e0006842. https://doi.org/10.1371/journal.pntd.0006842
+
+Also cite the analytical tools above and the exact software release or Git commit you used. Record the primer sequences, reference version and analysis settings.
 
 For questions or reproducible errors, use [GitHub Issues](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/issues). Include your operating system, software version, command and error message. Do not upload confidential sample metadata.
 
