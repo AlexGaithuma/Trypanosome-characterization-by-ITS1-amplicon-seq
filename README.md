@@ -79,7 +79,7 @@ flowchart TD
 
 **Why two pathways?** The variant pathway finds representative DNA sequences. The fragment pathway evaluates evidence from the original read pairs, including useful non-overlapping reads. These are complementary summaries, not counts to add together.
 
-**Important:** fragment percentages are not parasite abundance, and absence of target evidence does not prove absence of infection.
+**Important:** fragment percentages are not parasite abundance, and non-detection should be interpreted in the context of assay performance and sample quality (see Section 8).
 
 ## 2. What do I need?
 
@@ -314,7 +314,7 @@ Open results/report.html in a browser.
 | lulu_comparison.tsv | Exploratory comparison before and after variant curation |
 | curated_asvs.fasta | Curated representative sequences |
 
-A fragment count is not a parasite count. Variant counts and fragment counts are separate summaries. Do not add them together. Trypanozoon is reported as a group rather than an unsupported species identification. A sample with no target evidence is not necessarily free of infection. Review the controls and quality information.
+A fragment count is not a parasite count. Variant counts and fragment counts are separate summaries. Do not add them together. Trypanozoon is reported as a group rather than an unsupported species identification. Interpret non-detection using the published assay sensitivity, sample quality and controls described below. Review the controls and quality information.
 
 ### Read your results in the right order
 
@@ -326,6 +326,30 @@ A fragment count is not a parasite count. Variant counts and fragment counts are
 | variants.tsv and variants.fasta | Which representative sequences support the assignments? |
 
 The current candidate-review threshold is 10 fragments, not an experimentally established detection limit. A negative control with target evidence triggers review of that taxon. Positive controls should be checked against their expected contents; the software does not automatically establish that every positive control passed.
+
+### Published experimental sensitivity
+
+The AITSF/AITSR assay builds on experimental validation by [Gaithuma et al. (2019)](https://doi.org/10.1371/journal.pntd.0006842). Serial dilutions of cloned ITS1 targets were tested by PCR and agarose gel visualization.
+
+| Species | AITSF/AITSR (copies/reaction) | CF/BR (copies/reaction) | Improvement |
+|---|---:|---:|---:|
+| *T. brucei* | 1,000 | 100,000 | 100-fold |
+| *T. simiae* | 1,000 | 10,000 | 10-fold |
+| *T. congolense* | 1,000 | 10,000 | 10-fold |
+| *T. vivax* | 1,000 | 1,000 | Equivalent |
+| *T. godfreyi* | 1,000 | 1,000 | Equivalent |
+
+See [Supplementary Figure S1](https://doi.org/10.1371/journal.pntd.0006842.s001) for the experimental comparison. The original two-step PCR and sequencing approach also confirmed weak amplification signals, distinguished similarly sized *T. vivax* and *T. godfreyi* amplicons, and supported mixed-taxon detection ([Figure 4](https://doi.org/10.1371/journal.pntd.0006842.g004)).
+
+These observed plasmid-PCR thresholds are not a formal 95% detection limit, a whole-parasite detection limit, or a clinical sensitivity estimate. They establish the experimental foundation of the published assay, distinct from computational validation of the updated software.
+
+### Interpretation of non-detection
+
+No supported target DNA evidence means the target was not detected under the applied assay and analytical conditions. Interpretation depends on sample quality, controls, primer compatibility, sequencing coverage and assay performance. Low-level trace evidence and inadequate-quality samples require separate review.
+
+### v4 scientific validation objectives
+
+Build on the published assay and stable v3 engine by evaluating correct fragment recovery, minority-taxon detection, length-dependent recovery bias and control-based interpretation. Validate each additional primer assay and sequencing platform independently before claiming equivalent sensitivity. Use small representative real datasets and known controls before scaling; retain the existing engine unless comparative evidence demonstrates improvement.
 
 ### What has been tested?
 
@@ -352,7 +376,7 @@ See [scientific methods](docs/SCIENCE.md), [reference provenance](references/REA
 | No complete pairs or missing mates | Confirm matching filenames and both files exist |
 | Sample sheet already exists | Edit the existing sheet or choose a new output name |
 | Missing or reused FASTQ | Correct paths; do not assign one file to multiple samples |
-| No target evidence | Review quality, primers, reference coverage and controls; do not conclude infection is absent |
+| No target evidence | Review quality, primers, reference coverage and controls; interpret non-detection in the context of assay performance |
 | Interrupted analysis | Repeat the same command with the same paths and settings; Snakemake can reuse completed jobs |
 
 | Term | Simple meaning |
