@@ -12,6 +12,55 @@ This software compares DNA sequences from your samples with known reference sequ
 
 It is a research tool, not a clinical diagnostic test.
 
+## Workflow at a glance
+
+The diagram shows the existing paired-end analytical engine. Dashed boxes indicate planned features, not available methods.
+
+```mermaid
+flowchart TD
+    A["1 · YOUR INPUTS<br/>Paired FASTQ files: R1 + R2<br/>Sample names, PCR primers and control roles"]
+    B["2 · CHECK INPUTS<br/>Match read pairs and sample names<br/>Check file paths and primer settings"]
+    A --> B
+    B --> C["3A · CLEAN READS · fastp<br/>Check base quality and overlap<br/>Record read counts and insert-size estimates"]
+    B --> D["3B · FRAGMENT EVIDENCE<br/>Read original pairs and remove primers<br/>Keep original fragment IDs"]
+    C --> E["4A · REMOVE PRIMERS · Cutadapt<br/>Keep merged sequences and usable partial reads"]
+    E --> F["5A · FIND VARIANTS · VSEARCH<br/>Filter expected errors; collapse identical sequences<br/>Denoise with UNOISE; screen chimeras with UCHIME3"]
+    F --> G["6A · IDENTIFY VARIANTS · BLAST+<br/>Compare representative sequences with ITS1 references<br/>Map fragments back to retained variants"]
+    D --> H["4B · SEARCH INFORMATIVE MATES · BLAST+<br/>Search identical queries once<br/>Preserve original fragment counts"]
+    H --> I["5B · COMPARE BOTH MATES<br/>Check orientation, reference placement<br/>and competing taxonomic matches"]
+    I --> J["6B · REFINE PARTIAL EVIDENCE<br/>Evaluate usable single-mate evidence<br/>Apply adaptive R2 quality policy"]
+    R["REFERENCE LIBRARY<br/>ITS1 sequences + accession numbers<br/>Taxonomic labels and provenance"] --> G
+    R --> H
+    G --> K["7A · VARIANT CURATION · LULU<br/>Compare compatible variants within taxon,<br/>sequence length and evidence branch<br/>Keep before and after counts"]
+    J --> L["7B · FRAGMENT CLASSIFICATION<br/>Target group / ambiguous / divergent / non-target<br/>Keep short rejected fragments in QC accounting"]
+    L --> M["8 · REVIEW EACH SAMPLE<br/>Check target support and negative controls<br/>Flag trace evidence and uncertain calls"]
+    K --> N["9 · SAVE RESULTS<br/>HTML variant and quality report<br/>FASTA sequences, TSV tables and QC"]
+    M --> N
+    N --> O["10 · INTERPRET RESULTS<br/>Which groups have sequence evidence?<br/>How many fragments support each group?<br/>Which samples need review?"]
+    P["PLANNED · NOT YET VALIDATED<br/>Single-end, PacBio, Nanopore, Sanger<br/>Expanded primer catalogue"] -.-> B
+    N -.-> Q["PLANNED · NOT YET IMPLEMENTED<br/>Interactive graphical HTML<br/>Metadata comparisons and individual sample plots"]
+    classDef input fill:#56B4E9,color:#102536,stroke:#0072B2,stroke-width:2px
+    classDef quality fill:#F0E442,color:#17212b,stroke:#9C8400,stroke-width:2px
+    classDef variant fill:#0072B2,color:#fff,stroke:#004B78,stroke-width:2px
+    classDef fragment fill:#E69F00,color:#17212b,stroke:#986600,stroke-width:2px
+    classDef reference fill:#CC79A7,color:#17212b,stroke:#8B416B,stroke-width:2px
+    classDef output fill:#009E73,color:#102536,stroke:#00694D,stroke-width:2px
+    classDef planned fill:#EEEEEE,color:#333,stroke:#666,stroke-width:2px,stroke-dasharray:6 4
+    class A,B input
+    class C,E quality
+    class F,G,K variant
+    class D,H,I,J,L fragment
+    class R reference
+    class M,N,O output
+    class P,Q planned
+```
+
+**How to read the colors:** sky blue = inputs; yellow = quality checks; blue = sequence variants; orange = original fragment evidence; purple = reference database; green = results; dashed grey = future features.
+
+**Why two pathways?** The variant pathway finds representative DNA sequences. The fragment pathway evaluates evidence from the original read pairs, including useful non-overlapping reads. These are complementary summaries, not counts to add together.
+
+**Important:** fragment percentages are not parasite abundance, and absence of target evidence does not prove absence of infection.
+
 ## 2. What do I need?
 
 The currently tested workflow accepts paired-end Illumina FASTQ files. Each sample needs two files (R1 and R2), the PCR primer sequences and a unique sample name. Keep positive and negative controls as separate samples.
@@ -47,7 +96,7 @@ A fully integrated installation is under development.
 ## 5. Try the example
 
 ```bash
-bash tests/run_mock.sh example_test
+bash Run.sh --example example_test
 ```
 
 Choose a new output directory if you repeat the test. The example generates simulated paired reads with known expected results and checks the analytical outputs. Open example_test/results/report.html in your browser.
@@ -81,10 +130,10 @@ For custom non-degenerate primers, use the manifest tool's custom profile with -
 From the software directory:
 
 ```bash
-CORES=8 bash run_pipeline.sh
+CORES=8 bash Run.sh --samples samples.tsv
 ```
 
-This uses samples.tsv and writes to results by default. Do not use Run.sh for new samples in this development snapshot: that launcher is still specific to the original published study.
+This uses samples.tsv and writes to results in your current directory by default. The new launcher is awaiting execution testing. The original study launcher is preserved as Reproduce_study.sh.
 
 ## 8. Open and understand your results
 
