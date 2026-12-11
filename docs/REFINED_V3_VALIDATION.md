@@ -47,3 +47,22 @@ Direct execution of the existing diagnostic.trim function on the 130 bundled lib
 | No target-labelled fragments (37 libraries) | 5112 | 38 | 5 | 5069 | 1 |
 
 Every nonempty trimmed query was checked to originate from a mate with the expected front primer. Of the 43 primer-bearing pairs in the no-target group, 38 triggered the existing short-product rule. The remaining five include one pair with at least one alignable mate. These counts establish operation of the existing exact-primer gate, not the validity of all downstream taxonomic assignments or the optimality of the existing 100-bp and expected-error requirements. No analysis threshold or stable release was changed. The next pilot should examine the primer-bearing reads rejected by the current diagnostic length and quality policy, and evaluate biologically informative recovery without forcing a positive result.
+
+## Primer mismatch pilot (2026-12-11)
+
+AMPtk, the software used in the original 2019 publication, documents a default primer mismatch allowance of two. Cutadapt documents a 10% default adapter error rate. The characterization path currently invokes Cutadapt with `-e 0.1 --no-indels`; the raw diagnostic path instead requires an exact front primer. These policies should be reconciled. Exact-only exclusion is not the intended production standard.
+
+A lightweight comparison on the 130 existing bundled libraries used the configured spacer, full-length front primer, 0–3 substitutions (no indels), and unchanged diagnostic quality/length and exact trailing-primer checks. No full analytical rerun was performed.
+
+| Allowed front substitutions | Primer-bearing pairs, prior target-labelled group (101367 total) | Primer-bearing pairs, prior zero-target group (5112 total) | Pairs passing current short-product/quality/length policy, target-labelled group | Pairs passing current policy, zero-target group |
+|---|---:|---:|---:|---:|
+| 0 | 91523 | 43 | 12306 | 1 |
+| 1 | 91979 | 44 | 12286 | 2 |
+| 2 | 92011 | 44 | 12288 | 2 |
+| 3 | 92026 | 44 | 12288 | 2 |
+
+The additional eligible pair in the zero-target group is in ZW137_S267_L001, with one forward-primer substitution. After the existing quality/length policy, its 182-base query had a best local alignment of only 18 exact bases across the bundled reference panel (Biopython PairwiseAligner, local, match 2, mismatch -3, gap open -5, extend -2, expected orientation). The 18 bases match a truncated reverse-complement primer motif. This is not evidence of a missed trypanosome detection. Additional primer matches can also activate the existing short-product veto, explaining why usable-pair counts do not increase monotonically.
+
+Candidate production policy: mandatory full-length anchored ITS1 primer evidence with up to two substitutions per typical assay primer, independent mate recovery, and consistent front and trailing primer handling. Evaluate correct sample-specific primer sequences, known variants and spacer structure; do not infer an assay from short motifs. Validate a shared policy on real target and negative controls before changing production. No diagnostic sensitivity improvement has yet been established. The pilot tested substitutions at the configured offset, not indels or displaced primers. PCR oligos themselves become incorporated into amplicons; genomic primer-binding variation is primarily a PCR amplification issue, not a direct justification for arbitrary sequence mismatch tolerance.
+
+Sources: AMPtk commands (https://amptk.readthedocs.io/en/stable/commands.html); Cutadapt guide (https://cutadapt.readthedocs.io/en/stable/guide.html); Gaithuma et al. 2019 (https://doi.org/10.1371/journal.pntd.0006842).
