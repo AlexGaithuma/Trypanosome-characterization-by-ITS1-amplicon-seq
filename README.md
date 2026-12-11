@@ -1,161 +1,121 @@
-# Trypanosome ITS1 amplicon sequencing — v3.0.0
+# Trypanosome ITS1 sequence analysis
 
+**Find trypanosome DNA in your samples and understand the results.**
 
-## Computational acceptance — v3.0.0
+> Development branch: new features are not yet validated. For the tested paired-end workflow, use the [stable release](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/releases/tag/v3.0.0).
 
-![Release](https://img.shields.io/badge/release-v3.0.0-blue)
-![Acceptance](https://img.shields.io/badge/computational_acceptance-passed-brightgreen)
-![Research use](https://img.shields.io/badge/intended_use-research_only-orange)
+## 1. What does this software do?
 
-The RC7 implementation passed fresh-install native workflow
-acceptance testing on a Linux HPC system.
+Trypanosomes are microscopic parasites that can infect people and animals. ITS1 is a region of their DNA that can help distinguish different groups of trypanosomes.
 
-| Simulated held-out taxon | Expected fragments | Recovered fragments |
-|---|---:|---:|
-| *T. congolense* | 100 | 100 |
-| Trypanozoon | 30 | 30 |
-| *T. vivax* | 15 | 15 |
-| *T. godfreyi* | 5 | 5 |
-| **Total** | **150** | **150** |
+This software compares DNA sequences from your samples with known reference sequences. It reports which groups have sequence evidence, how many fragments support each group, and which results need further review.
 
-Additional acceptance results:
+It is a research tool, not a clinical diagnostic test.
 
-- Equal-abundance challenge: 400/400 target fragments recovered.
-- Primer-dimer-like fragments: 20/20 rejected.
-- Simulated negative control: no target assignments.
-- Minority-taxon evidence: five fragments retained as trace evidence.
-- Python tests: 22/22 passed.
-- Snakemake steps: 8/8 completed.
-- Native benchmark runtime: approximately seven seconds.
+## 2. What do I need?
 
-These are computational benchmark results, not estimates of
-field diagnostic sensitivity, specificity or detection limits.
-Fragment counts must not be interpreted directly as parasite abundance.
+The currently tested workflow accepts paired-end Illumina FASTQ files. Each sample needs two files (R1 and R2), the PCR primer sequences and a unique sample name. Keep positive and negative controls as separate samples.
 
-See [release acceptance](RELEASE_STATUS.md) for provenance.
+Sanger, single-end and long-read support are development objectives, not currently supported inputs.
 
+## 3. How does it work?
 
+| Step | What happens | Software |
+|---|---|---|
+| 1 | Check read quality and estimate overlapping fragment lengths | fastp |
+| 2 | Remove PCR primers | Cutadapt |
+| 3 | Find representative DNA sequences and remove candidate chimeras | VSEARCH |
+| 4 | Compare sequences and paired fragments with known DNA | BLAST+ |
+| 5 | Compare similar variants within compatible groups | LULU |
+| 6 | Save results and quality information | Python, Snakemake |
 
-Research-use workflow for paired-end Illumina ITS1 sequencing, based on
-[Gaithuma et al. (2019), PLOS Neglected Tropical Diseases](https://doi.org/10.1371/journal.pntd.0006842).
-Full and partial representative sequences, conservative taxonomic evidence,
-fragment counts, quality/insert-size summaries and metadata-linked results.
+Reads that do not overlap can still contain useful information. The workflow retains separate partial-fragment evidence rather than pretending that missing sequence was measured.
 
-## Analyze the original available study
+## 4. Install the current workflow
 
-From the existing HPC project, with the trypits environment active:
+On Linux, with Conda installed, open a terminal in the extracted software directory:
 
 ```bash
-unzip ITS1_v3.0.0.zip
-CORES=16 bash ITS1_v3.0.0/Run.sh
+conda env create -f environment.yml
+conda activate trypits
 ```
 
-No background execution, pilot, simulated control run, or separate diagnostic
-benchmark. This command refreshes the deposited study listing, checks every
-available original FASTQ against its documented size/MD5 where available,
-downloads missing traceable pairs, retrieves available sample metadata,
-runs all cohorts, and writes the final results. Re-run the same command after
-an interruption (do not unzip again); Snakemake reuses completed jobs.
+R with LULU 0.1.0 is also required. Install LULU from its [source repository](https://github.com/tobiasgf/lulu) into a compatible R environment. If Rscript is not on your PATH, set ITS_RSCRIPT to its full executable path.
 
-Expected project layout:
-- data/ZW*_R1_001.fastq and matching R2 (compressed files supported);
-- data/SRP159480/SRR*_1.fastq.gz and matching _2 (downloaded if absent).
-- SRP159480_runs.tsv, SRP159480_metadata_full.tsv, SRP159480_samples.xml
-  (generated/reused by launcher).
+A fully integrated installation is under development.
 
-The paper and thesis identify SRA study SRP159480. The bundled verified
-archive snapshot has 85 Kafue runs. The known local dataset has 130 of the
-188 original Hurungwe specimens. Rufunsa comprised 200 flies with two
-PCR replicate runs, but the current archive snapshot does not contain them.
-A refreshed archive query and a separate SRA discovery query attempt to locate
-any additional deposit. Only identifiable records from the original study
-are automatically analyzed; unverified hits are listed, not misrepresented as
-the study. Missing Rufunsa FASTQs are skipped, not simulated. Biological sample
-counts and sequencing units are not interchangeable in a replicate design.
+## 5. Try the example
 
-## Analyze new samples
+```bash
+bash tests/run_mock.sh example_test
+```
 
-Install the pinned environment in environment.yml and supply a separate R
-installation with LULU 0.1.0 (e.g. R 4.4.1, tobiasgf/lulu commit 50187ba).
-Set ITS_RSCRIPT to the absolute executable if Rscript is not on PATH.
-The project launcher uses the existing HPC R environment by default.
-For arbitrary paired reads, generate a manifest:
+Choose a new output directory if you repeat the test. The example generates simulated paired reads with known expected results and checks the analytical outputs. Open example_test/results/report.html in your browser.
+
+This is a computational example, not an experimental infection dataset.
+
+## 6. Prepare your own samples
+
+Keep the original FASTQ files unchanged. Generate a sample sheet using the included manifest tool:
 
 ```bash
 python workflow/scripts/manifest.py /path/to/reads --profile aits
-CORES=16 bash run_pipeline.sh
 ```
 
-Edit samples.tsv to specify actual primer profiles and known control roles.
-Use `--profile zimbabwe` only for the alternate ZW primer design. For a custom
-primer pair use `--profile custom --forward ... --reverse ... --spacer 2`.
-Keep different assay designs in separate result roots when applying LULU.
-No need to activate a second conda environment if ITS_RSCRIPT is set.
+Open samples.tsv in a spreadsheet editor or text editor. Confirm the sample names, R1 and R2 paths, primers, spacer length and sample roles. Roles include sample, positive, negative, mock and unknown.
 
-| Profile | Forward | Reverse | 5′ diversity bases |
+### Available primer profiles
+
+| Profile | Forward (5′–3′) | Reverse (5′–3′) | Leading spacer bases |
 |---|---|---|---:|
-| aits (observed public reads) | CGAAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
-| aits_table1 (published core) | CGGAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
-| zimbabwe (observed local reads) | GGAAGCAAAAGTCGTAACAAGG | AGGAAGCCAAGTCATCCATC | 2 |
+| aits | CGAAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
+| aits_table1 | CGGAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
+| zimbabwe | GGAAGCAAAAGTCGTAACAAGG | AGGAAGCCAAGTCATCCATC | 2 |
 
-## Workflow and interpretation
+The first and third profiles reflect observed read prefixes. The second reflects the published core primer. Choose the actual primers used in your experiment, not simply the closest name.
 
-1. fastp quality processing, overlap merging and insert-size QC.
-2. Cutadapt primer removal; full merged vs partial evidence.
-3. VSEARCH expected-error filtering, exact dereplication with abundance,
-   UNOISE and UCHIME3, then mapping to surviving variants.
-4. Local BLAST+ variant taxonomy; a second evidence layer classifies each
-   original paired fragment based on informative mates, compatible orientation
-   and reference placement, including usable single-end evidence.
-   Identical trimmed mate sequences are searched once per cohort using
-   makeblastdb and threaded blastn. Repeated paired calls are cached; read
-   abundance and individual IDs remain intact.
-5. Native LULU comparison within taxon, length and evidence branch. This is
-   exploratory; variant counts before/after are kept separately and raw
-   fragment counts are unchanged.
-6. Sample metadata is joined by exact accession/sample ID and published cohort
-   information. Missing metadata are not inferred.
+For custom non-degenerate primers, use the manifest tool's custom profile with --forward, --reverse and --spacer. Use --help for its arguments. Analyze different assay designs separately when comparing variants with LULU.
 
-No PCR deduplication without UMIs; dereplication reduces redundant computation,
-not read abundance. Unknown insert sizes are not treated as exact measurements.
-Trypanozoon stays unresolved at species/subspecies level. A candidate threshold
-of 10 fragments is not a validated diagnostic limit. Low read counts, ambiguous
-or divergent assignments and non-target evidence remain visible.
+## 7. Run your samples
 
-## Main outputs
+From the software directory:
 
-Open **available_study_results/scientific_report.html** after the study run.
+```bash
+CORES=8 bash run_pipeline.sh
+```
 
-| File | Purpose |
+This uses samples.tsv and writes to results by default. Do not use Run.sh for new samples in this development snapshot: that launcher is still specific to the original published study.
+
+## 8. Open and understand your results
+
+Open results/report.html in a browser.
+
+| File inside results/ | What it tells you |
 |---|---|
-| available_study_results/summary.tsv | Cohort-level processing summary |
-| available_study_results/sample_taxon_fragments_metadata.tsv | Sample × taxon fragment counts and metadata |
-| available_study_results/sample_metadata.tsv | Available raw ENA/BioSample and cohort metadata |
-| available_study_results/sample_detection.tsv | Candidate evidence and review flags |
-| available_study_results/computational_efficiency.tsv | Observed dereplication and alignment timing |
-| available_study_results/lulu_comparison.tsv | LULU group comparison |
-| data_availability.tsv | Deposited and missing data |
-| results_<cohort>/variants.tsv and variants.fasta | Representative sequences and full/partial labels |
-| results_<cohort>/qc.tsv | Sample read recovery |
-| results_<cohort>/samples/*/insert_size.tsv | Observed fastp size bins |
-| results_<cohort>/fragment_evidence/ | Per-fragment pair calls, counts and primer-bounded lengths |
+| report.html | Summary of variants and quality |
+| qc.tsv | Read recovery for each sample |
+| sample_detection.tsv | Candidate target evidence and review status |
+| fragment_evidence_refined/taxon_evidence.tsv | Refined fragment counts by sample and taxon |
+| fragment_evidence/primer_bounded_lengths.tsv | Observed primer-bounded lengths |
+| variants.tsv | Representative sequences and assignments |
+| variants.fasta | Representative DNA sequences |
+| lulu_comparison.tsv | Exploratory comparison before and after variant curation |
+| curated_asvs.fasta | Curated representative sequences |
 
-Variant counts and raw-fragment counts are different evidence summaries and
-must not be added together. Temporary per-sample processing files are cleaned
-on successful completion; original reads and permanent evidence are retained.
+A fragment count is not a parasite count. Variant counts and fragment counts are separate summaries. Do not add them together. Trypanozoon is reported as a group rather than an unsupported species identification. A sample with no target evidence is not necessarily free of infection. Review the controls and quality information.
 
-See docs/SCIENCE.md, references/README.md and RELEASE_STATUS.md for scientific
-limitations and reference provenance. Historical AMPtk commands remain in
-docs/legacy_AMPTk_Run.sh. Development tests are included but not executed by
-the production launcher. This is a stable research-use release based on the computationally accepted RC7 implementation. Field diagnostic validation and journal review are not established.
+## 9. Scientific methods and references
 
-## Reference extension and migration from RC6
+- [Original ITS1 study — Gaithuma et al. (2019)](https://doi.org/10.1371/journal.pntd.0006842)
+- [fastp](https://github.com/OpenGene/fastp)
+- [Cutadapt](https://cutadapt.readthedocs.io/)
+- [VSEARCH](https://github.com/torognes/vsearch)
+- [BLAST+](https://blast.ncbi.nlm.nih.gov/)
+- [LULU](https://github.com/tobiasgf/lulu)
+- [Snakemake](https://snakemake.readthedocs.io/)
 
-Existing completed RC6 outputs: run `bash ITS1_v3.0.0/Upgrade.sh` from the
-project directory. The launcher reuses the original query sequences and
-alignments, adds searches against three new independently sourced T. vivax
-records, recomputes adaptive fragment evidence, retaxonomizes denoised variants
-and reruns only the relevant LULU curation. QC and sequence-generation stages
-are preserved. `available_study_results/reference_comparison.tsv` compares RC6
-and RC7 sample-by-taxon fragment counts. Keep RC5 and RC6 available (linked
-provenance). Fresh inputs: normal `Run.sh`. See RELEASE_STATUS.md.
+See [scientific methods](docs/SCIENCE.md), [reference provenance](references/README.md) and [computational acceptance](RELEASE_STATUS.md). Historical study reproduction and upgrade procedures belong in separate documentation.
+
+## 10. License
+
+See [LICENSE](LICENSE).
