@@ -34,3 +34,16 @@ For relocated FASTQs, append `--reads-dir /path/to/reads`. The script refuses to
 Use published, sample-linked positive controls, mixed controls, replicate and faint-band observations from Gaithuma et al. (2019), DOI 10.1371/journal.pntd.0006842. Gel excision was performed on pooled indexed libraries; do not treat every library as a confirmed positive. The original study used a broad nt search and retained forward reads when pairs could not merge. Compare baseline calls with independent sequence evidence on a small real panel, including non-target reads and negative controls. Do not broaden production thresholds, force species calls, or scale a method that has not shown credible biological improvement. Do not reuse the study-derived ASVs as independent held-out reference truth. Direct non-gel sequencing remains a separate application requiring experimental validation.
 
 16S primer reference: Walters et al. (2016), DOI 10.1128/mSystems.00009-15. Marker signatures alone cannot establish the origin of these reads.
+
+## Mandatory ITS1 primer gate (user-confirmed scope)
+
+This is a targeted ITS1 amplicon pipeline, not a general metagenomics classifier. Only a mate carrying the configured ITS1 primer at its expected end and spacer position may contribute sequence evidence. Do not require both mates to have detectable primers: a single primer-bearing, taxonomically informative mate may support detection. Merged products must retain appropriate ITS1 primer boundaries. No-primer reads are excluded from taxonomic searching and retained only in QC accounting. The 16S motif scan above was a one-time investigation of the bundled data, not a new production requirement. Primer-containing dimers and other nonspecific products must still be rejected by sequence evidence. Preserve existing controls and calibration; any change to primer mismatch tolerance or minimum informative sequence length requires real-data validation.
+
+Direct execution of the existing diagnostic.trim function on the 130 bundled libraries (configured spacer and primer, exact front matching, existing length and quality policy) produced the following mutually exclusive primer categories:
+
+| Prior detection outcome | Pairs | Both mates primer-positive | One mate primer-positive | Neither mate primer-positive | At least one alignable mate under existing diagnostic policy |
+|---|---:|---:|---:|---:|---:|
+| Target-labelled (93 libraries) | 101367 | 79791 | 11732 | 9844 | 12306 |
+| No target-labelled fragments (37 libraries) | 5112 | 38 | 5 | 5069 | 1 |
+
+Every nonempty trimmed query was checked to originate from a mate with the expected front primer. Of the 43 primer-bearing pairs in the no-target group, 38 triggered the existing short-product rule. The remaining five include one pair with at least one alignable mate. These counts establish operation of the existing exact-primer gate, not the validity of all downstream taxonomic assignments or the optimality of the existing 100-bp and expected-error requirements. No analysis threshold or stable release was changed. The next pilot should examine the primer-bearing reads rejected by the current diagnostic length and quality policy, and evaluate biologically informative recovery without forcing a positive result.
