@@ -143,7 +143,7 @@ The integrated environment was successfully installed and tested on Linux x86-64
 bash Run.sh --example
 ```
 
-The example extracts the bundled real paired-end reads, generates the sample sheet using the historical Zimbabwe primer profile and runs both analytical pathways with the bundled reference database. Open `example_results/results/report.html` in your browser. The new launcher awaits end-to-end testing; the historical primer configuration must be confirmed against the bundled reads. For the previously validated simulated control test, run `bash Run.sh --mock`.
+The example extracts the bundled real paired-end reads, generates the sample sheet using the historical Zimbabwe primer profile and runs both analytical pathways with the bundled reference database. Open `example_results/results/visual_results/report.html` in your browser. The new launcher awaits end-to-end testing; the historical primer configuration must be confirmed against the bundled reads. For the previously validated simulated control test, run `bash Run.sh --mock`.
 
 ## 6. Prepare your own samples
 
@@ -292,11 +292,14 @@ This uses samples.tsv and writes to results in your current directory by default
 
 ## 8. Open and understand your results
 
-Open results/report.html in a browser.
+The restored graphical reporting engine was tested directly on the completed 130-library bundled example (106,479 input pairs; 10,407 target-labelled fragments). To generate the enhanced report from existing completed results without rerunning analysis, use `bash Run.sh --report-only example_results/results`. Use this only when the enhanced report does not already exist. Automatic Snakemake integration awaits execution verification.
+
+Open `results/visual_results/report.html` in a browser. The original basic report remains at `results/report.html`.
 
 | File inside results/ | What it tells you |
 |---|---|
-| report.html | Summary of variants and quality |
+| visual_results/report.html | Comprehensive graphical results explorer and downloadable tables |
+| report.html | Original basic summary of variants and quality |
 | qc.tsv | Read recovery for each sample |
 | sample_detection.tsv | Candidate target evidence and review status |
 | fragment_evidence_refined/taxon_evidence.tsv | Refined fragment counts by sample and taxon |
