@@ -124,16 +124,15 @@ conda env create -f environment.yml
 conda activate trypits
 ```
 
-R with LULU 0.1.0 is also required. Install LULU from its [source repository](https://github.com/tobiasgf/lulu) into a compatible R environment. If Rscript is not on your PATH, set ITS_RSCRIPT to its full executable path.
+The environment includes R and LULU 0.1.0 from Bioconda. No separate R installation is required.
 
-A fully integrated installation is under development. If you already have R and the R package remotes installed, the pinned LULU source can be installed with:
+Verify the installation:
 
 ```bash
-Rscript -e 'remotes::install_github("tobiasgf/lulu@50187ba")'
-Rscript -e 'stopifnot(requireNamespace("lulu", quietly=TRUE))'
+Rscript --vanilla -e 'library(lulu); stopifnot(as.character(packageVersion("lulu")) == "0.1.0")'
 ```
 
-If R is in another environment, set ITS_RSCRIPT to its actual absolute path. Do not copy a path from another person's computer. The installation is not yet a verified one-command setup.
+The integrated environment is awaiting fresh installation and LULU functional validation. Advanced users may optionally set ITS_RSCRIPT to a compatible Rscript executable.
 
 > [!NOTE]
 > Conda creates a separate collection of software called an environment. Activate trypits each time you open a new terminal to run the pipeline.
