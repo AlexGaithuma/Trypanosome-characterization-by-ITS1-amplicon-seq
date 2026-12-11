@@ -5,6 +5,12 @@ usage() {
   printf '%s\n' 'Usage:' '  bash Run.sh --example [output-directory]' '  bash Run.sh --mock [new-output-directory]' '  bash Run.sh --reads DIRECTORY [--profile PROFILE] [--forward SEQ --reverse SEQ --spacer N] [--out DIRECTORY]' '  bash Run.sh --samples samples.tsv [--out results]' 'Set CORES to choose the number of CPU threads.'
 }
 case "${1:-}" in
+  --report-only)
+    [[ $# -eq 2 ]] || { echo "Usage: bash Run.sh --report-only RESULTS_DIRECTORY" >&2; exit 2; }
+    dest="$(realpath -- "$2")"
+    [[ -f "$dest/qc.tsv" ]] || { echo "No completed results: $dest" >&2; exit 2; }
+    python "$ROOT/workflow/scripts/visual_report.py" --input "$dest" --output "$dest/visual_results/report.html"
+    ;;
   --help|-h|'') usage; exit 0 ;;
   --mock)
     [[ $# -le 2 ]] || { usage >&2; exit 2; }
@@ -94,10 +100,10 @@ for row in rows:
 PY
     cd "$ROOT"
     bash run_pipeline.sh --config "samples=$sheet" "outdir=$out"
-    for file in report.html qc.tsv sample_detection.tsv curated_asv_counts.tsv curated_asvs.fasta lulu_comparison.tsv fragment_evidence_refined/taxon_evidence.tsv; do
+    for file in visual_results/report.html visual_results/report_tables/01_sample_summary.tsv report.html qc.tsv sample_detection.tsv curated_asv_counts.tsv curated_asvs.fasta lulu_comparison.tsv fragment_evidence_refined/taxon_evidence.tsv; do
       [[ -f "$out/$file" ]] || { echo "Missing output: $out/$file" >&2; exit 1; }
     done
-    printf '\nCOMPLETE: %s/report.html\n' "$out"
+    printf '\nCOMPLETE: %s/visual_results/report.html\n' "$out"
     ;;
   *) usage >&2; exit 2 ;;
 esac
