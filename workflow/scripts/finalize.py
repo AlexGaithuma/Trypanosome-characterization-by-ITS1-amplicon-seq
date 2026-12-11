@@ -58,7 +58,9 @@ def detection(root):
     qc=read(root/"qc.tsv"); samples=sorted(r["sample"] for r in qc)
     roles={r["sample"]:r["role"] for r in qc}; raw={r["sample"]:int(r["input_pairs"]) for r in qc}
     d=defaultdict(Counter)
-    for r in read(root/'fragment_evidence_refined/taxon_evidence.tsv'):d[r['sample']][r['taxon']]+=int(r['fragments'])
+    evidence=root/'fragment_evidence_sensitive/taxon_evidence.tsv'
+    if not evidence.is_file():evidence=root/'fragment_evidence_refined/taxon_evidence.tsv'
+    for r in read(evidence):d[r['sample']][r['taxon']]+=int(r['fragments'])
     neg={t for s,c in d.items() if roles[s]=='negative' for t,n in c.items() if n and target(t)}
     hasneg='negative' in roles.values(); rows=[]
     for s in samples:

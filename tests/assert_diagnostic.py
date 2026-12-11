@@ -2,7 +2,7 @@ import csv,sys
 from pathlib import Path
 from collections import Counter
 p=Path(sys.argv[1]); c=Counter()
-for r in csv.DictReader((p/'fragment_evidence_refined/taxon_evidence.tsv').open(),delimiter='\t'):
+for r in csv.DictReader((p/'fragment_evidence_sensitive/taxon_evidence.tsv').open(),delimiter='\t'):
     c[r['sample'],r['taxon']]+=int(r['fragments'])
 target=lambda t:t.startswith('Trypanosoma ') or t=='Trypanozoon'
 assert not any(n for (s,t),n in c.items() if s=='negative' and target(t)),c

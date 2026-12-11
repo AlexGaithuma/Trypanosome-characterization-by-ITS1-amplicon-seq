@@ -100,7 +100,7 @@ for row in rows:
 PY
     cd "$ROOT"
     bash run_pipeline.sh --config "samples=$sheet" "outdir=$out"
-    for file in visual_results/report.html visual_results/report_tables/01_sample_summary.tsv report.html qc.tsv sample_detection.tsv curated_asv_counts.tsv curated_asvs.fasta lulu_comparison.tsv fragment_evidence_refined/taxon_evidence.tsv; do
+    for file in visual_results/report.html visual_results/report_tables/01_sample_summary.tsv report.html qc.tsv sample_detection.tsv curated_asv_counts.tsv curated_asvs.fasta lulu_comparison.tsv fragment_evidence_refined/taxon_evidence.tsv fragment_evidence_sensitive/taxon_evidence.tsv fragment_evidence_sensitive/summary.tsv fragment_evidence_sensitive/rescued_fragments.tsv; do
       [[ -f "$out/$file" ]] || { echo "Missing output: $out/$file" >&2; exit 1; }
     done
     printf '\nCOMPLETE: %s/visual_results/report.html\n' "$out"

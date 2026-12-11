@@ -35,7 +35,7 @@ LEGACY = str(Path(workflow.basedir) / "scripts" / "diagnostic.py")
 COMP = str(Path(workflow.basedir) / "scripts" / "competitive.py")
 
 rule all:
-    input: OUT + "/visual_results", OUT + "/fragment_evidence_refined", OUT + "/sample_detection.tsv", OUT + "/curated_asv_counts.tsv", OUT + "/curated_asvs.fasta", OUT + "/lulu_comparison.tsv", OUT + "/fragment_evidence/taxon_evidence.tsv", OUT + "/fragment_evidence/fragment_calls.tsv", OUT + "/fragment_evidence/preparation.tsv", OUT + "/fragment_evidence/primer_bounded_lengths.tsv", OUT + "/fragment_evidence/queries.fasta", OUT + "/fragment_evidence/optimization.tsv", OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
+    input: OUT + "/fragment_evidence_sensitive", OUT + "/visual_results", OUT + "/fragment_evidence_refined", OUT + "/sample_detection.tsv", OUT + "/curated_asv_counts.tsv", OUT + "/curated_asvs.fasta", OUT + "/lulu_comparison.tsv", OUT + "/fragment_evidence/taxon_evidence.tsv", OUT + "/fragment_evidence/fragment_calls.tsv", OUT + "/fragment_evidence/preparation.tsv", OUT + "/fragment_evidence/primer_bounded_lengths.tsv", OUT + "/fragment_evidence/queries.fasta", OUT + "/fragment_evidence/optimization.tsv", OUT + "/report.html", OUT + "/taxon_counts.tsv", OUT + "/variants.tsv", OUT + "/qc.tsv", OUT + "/variants.fasta"
 
 rule analyse:
     input:
@@ -84,15 +84,24 @@ rule refine_fragments:
     threads: 8
     shell: "python {input.code:q} --sheet {input.sheet:q} --source {params.source:q} --out {output:q} --ref {input.ref:q} --tax {input.tax:q} --threads {threads}"
 
+rule sensitive_rescue:
+    input:
+        sheet=config['samples'], ref=config['reference_fasta'], tax=config['reference_taxonomy'], baseline=OUT+'/fragment_evidence_refined', preparation=OUT+'/fragment_evidence/preparation.tsv',
+        code=str(Path(workflow.basedir)/'scripts/sensitive_rescue.py'), policy=str(Path(workflow.basedir)/'scripts/rescue_policy.py'),
+        frozen_ref='references/its1.fasta', frozen_tax='references/taxonomy.tsv', reads=[r[m] for r in samples.values() for m in ('r1','r2')]
+    output: directory(OUT+'/fragment_evidence_sensitive')
+    threads: 8
+    shell: "python {input.code:q} --sheet {input.sheet:q} --ref {input.ref:q} --tax {input.tax:q} --baseline {input.baseline:q} --preparation {input.preparation:q} --out {output:q} --threads {threads}"
+
 rule finalize:
-    input: OUT+"/variants.tsv", OUT+"/variants.fasta", OUT+"/qc.tsv", OUT+"/fragment_evidence_refined", code=str(Path(workflow.basedir)/"scripts/finalize.py"), rcode=str(Path(workflow.basedir)/"scripts/curate.R")
+    input: OUT+"/variants.tsv", OUT+"/variants.fasta", OUT+"/qc.tsv", OUT+"/fragment_evidence_sensitive", code=str(Path(workflow.basedir)/"scripts/finalize.py"), rcode=str(Path(workflow.basedir)/"scripts/curate.R")
     output: OUT+"/sample_detection.tsv", OUT+"/curated_asv_counts.tsv", OUT+"/curated_asvs.fasta", OUT+"/lulu_comparison.tsv"
     params: root=OUT
     shell: "python {input.code:q} {params.root:q}"
 
 rule visual_results:
     input:
-        OUT+"/qc.tsv", OUT+"/variants.tsv", OUT+"/variants.fasta", OUT+"/sample_detection.tsv", OUT+"/fragment_evidence_refined", OUT+"/fragment_evidence/preparation.tsv", OUT+"/fragment_evidence/primer_bounded_lengths.tsv", OUT+"/lulu_comparison.tsv", OUT+"/curated_asv_counts.tsv", OUT+"/curated_asvs.fasta",
+        OUT+"/qc.tsv", OUT+"/variants.tsv", OUT+"/variants.fasta", OUT+"/sample_detection.tsv", OUT+"/fragment_evidence_sensitive", OUT+"/fragment_evidence/preparation.tsv", OUT+"/fragment_evidence/primer_bounded_lengths.tsv", OUT+"/lulu_comparison.tsv", OUT+"/curated_asv_counts.tsv", OUT+"/curated_asvs.fasta",
         code=str(Path(workflow.basedir)/"scripts/visual_report.py"), helper=str(Path(workflow.basedir)/"scripts/enhance.py")
     output: directory(OUT+"/visual_results")
     params: root=OUT

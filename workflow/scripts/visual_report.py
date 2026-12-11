@@ -51,18 +51,24 @@ def main():
  if not roots:raise ValueError('No completed result folders found; specify the directory containing results_* folders')
  print('Using result folders:', ', '.join(str(x.resolve()) for x in roots))
  if len(set(x.resolve() for x in roots))!=len(roots):raise ValueError('Repeated result folder')
- samples={};counts={};modes={};det={};variants={};lengths={};inserts={};audits=[];files=[]
+ samples={};counts={};modes={};det={};variants={};lengths={};inserts={};audits=[];files=[];rescue_summary=[]
  for root in roots:
   qc=read(root/'qc.tsv',['sample','role','input_pairs','fastp_merged','fastp_unmerged_pairs','fastp_forward_orphans','fastp_reverse_orphans','fastp_discarded_pairs','total_assigned']); local={r['sample'] for r in qc}
   if len(local)!=len(qc) or local&samples.keys():raise ValueError('Duplicate sample IDs; report assays separately or use unique IDs')
   for r in qc:
    s=r['sample'];samples[s]=dict(r,assay=root.name);counts[s]=c.Counter();modes[s]=c.Counter();det[s]=[];variants[s]=[];lengths[s]=c.Counter();inserts[s]=c.Counter()
-  for r in read(root/'fragment_evidence_refined/taxon_evidence.tsv',['sample','taxon','mode','fragments']):
+  sensitive=root/'fragment_evidence_sensitive'
+  is_sensitive=(sensitive/'taxon_evidence.tsv').is_file()
+  evidence=sensitive/'taxon_evidence.tsv' if is_sensitive else root/'fragment_evidence_refined/taxon_evidence.tsv'
+  if is_sensitive:
+   rescue_summary.extend(read(sensitive/'summary.tsv',['sample','raw_pairs','baseline_target','partial_rescue','joint_rescue','refined_target']))
+   files.extend(sensitive/x for x in ['summary.tsv','comparison.tsv','rescued_fragments.tsv','fragment_calls.tsv','reference_provenance.tsv'])
+  for r in read(evidence,['sample','taxon','mode','fragments']):
    s=r['sample'];assert s in local; n=num(r['fragments']);counts[s][r['taxon']]+=n;modes[s][r['mode']]+=n
   raw=c.Counter();short=c.Counter()
   for r in read(root/'fragment_evidence/preparation.tsv',['sample','metric','count']):
    if r['metric']=='raw':raw[r['sample']]+=num(r['count'])
-   if r['metric']=='short':short[r['sample']]+=num(r['count'])
+   if r['metric']=='short' and not is_sensitive:short[r['sample']]+=num(r['count'])
   for s in local:
    n=num(samples[s]['input_pairs']);assert raw[s]==n and sum(counts[s].values())+short[s]==n,(s,'fragment accounting');counts[s]['Rejected_short']+=short[s]
    assert sum(num(samples[s][k]) for k in ['fastp_merged','fastp_unmerged_pairs','fastp_forward_orphans','fastp_reverse_orphans','fastp_discarded_pairs'])==n,(s,'fastp accounting')
@@ -75,7 +81,7 @@ def main():
   for s in local:
    for r in optional(root/'samples'/s/'insert_size.tsv',['length_bin','count']):inserts[s][num(r['length_bin'])]+=num(r['count'])
   audits.extend(dict(r,assay=root.name) for r in optional(root/'lulu_comparison.tsv',['taxon','branch','length','before','after']))
-  files.extend(x for x in [root/'qc.tsv',root/'variants.tsv',root/'variants.fasta',root/'curated_asvs.fasta',root/'curated_asv_counts.tsv',root/'sample_detection.tsv',root/'fragment_evidence_refined/taxon_evidence.tsv',root/'fragment_evidence/primer_bounded_lengths.tsv',root/'lulu_comparison.tsv'] if x.is_file())
+  files.extend(x for x in [root/'qc.tsv',root/'variants.tsv',root/'variants.fasta',root/'curated_asvs.fasta',root/'curated_asv_counts.tsv',root/'sample_detection.tsv',evidence,root/'fragment_evidence/primer_bounded_lengths.tsv',root/'lulu_comparison.tsv'] if x.is_file())
  meta={};mp=args.metadata
  if not mp and len(args.input)==1:
   q=args.input[0]/'available_study_results/sample_metadata.tsv';mp=q if q.is_file() else None
@@ -151,6 +157,8 @@ def main():
  states=['Candidate DNA evidence','Trace or review evidence','Very little input data','No target DNA evidence'];sc=dict(zip(states,['#0072B2','#E69F00','#CC79A7','#BDBDBD']))
  qkeys=['fastp_merged','fastp_unmerged_pairs','fastp_forward_orphans','fastp_reverse_orphans','fastp_discarded_pairs'];qcolors=dict(zip(['Joined pairs','Separate pairs','Forward only','Reverse only','Discarded'],['#0072B2','#E69F00','#009E73','#CC79A7','#BDBDBD']));qrows={s:dict(zip(qcolors,[num(samples[s][k]) for k in qkeys])) for s in ss}
  body=section('start','Start here: what is this test?', '<p>Trypanosomes are single-celled parasites. Some cause disease in people or animals. ITS1 is a region of their DNA that can help tell parasite groups apart. PCR makes copies of this region; sequencing reads its letters.</p><p><b>Read this report in three steps:</b> see the overall findings, find your sample, then open the scientific details if needed.</p><p>DNA evidence does not establish a living parasite or an infection. A sequencing library is one set of DNA reads; several libraries may come from the same animal.</p>')+section('overview','1 · What did we find?', '<div class="metrics">'+''.join(card(k,v) for k,v in [('Libraries',len(ss)),('Original DNA fragments',fmt(raw)),('Target-labelled fragments',fmt(t)),('Candidate evidence (non-control libraries)',sum(bool(supported(s)) for s in study)),('Known controls',len(controls)),('Unknown roles',len(unknown))])+'</div><p>One library is one sequencing unit, not necessarily one animal. Unknown roles are included in descriptive non-control results; they are not verified study samples or controls.</p><div class="plots">'+donut('Library results',c.Counter(state(s) for s in study),sc,'Candidate evidence is not a confirmed infection.')+donut('Target DNA groups',{k:total[k] for k in taxa},colors,'All libraries, including controls and trace evidence. DNA counts are not parasite counts.')+'</div>')
+ if rescue_summary:
+  body+=section('rescue','Sensitive ITS1 recovery','<p>Additional candidates from partial-reference and divergent paired-read evidence. Single-fragment signals require review; these counts are not confirmed infections or independent molecule counts. The baseline and rescued counts are separated below.</p>'+vertical('Additional candidate fragments by rescue method',[('Partial reference',sum(num(r['partial_rescue']) for r in rescue_summary)),('Joint divergent mates',sum(num(r['joint_rescue']) for r in rescue_summary))],'Additional candidate fragments, not diagnostic sensitivity.')+details('Exact per-library recovery',table(rescue_summary)))
  body+=section('taxa','2 · Which parasite groups?',vertical('Libraries with candidate evidence',[(k.replace('Trypanosoma ','T. '),sum(k in supported(s) for s in study)) for k in taxa],'Non-control and unknown-role libraries; one library may have several groups.')+heat(study)+composition(study))
  combos=c.Counter(tuple(sorted(supported(s))) for s in study); multi=sum(v for k,v in combos.items() if len(k)>1); positive=sum(v for k,v in combos.items() if k); body+=section('mixed','3 · Multiple parasite groups',f'<p><b>{multi} of {positive} libraries with candidate evidence have two or more parasite groups.</b> This is DNA evidence, not confirmed mixed infection.</p>'+vertical('Number of candidate groups per library',sorted(c.Counter(len(supported(s)) for s in study).items()),'Zero means no candidate call, not necessarily no DNA.')+table([{'Candidate groups':' + '.join(k) or 'None','Libraries':v} for k,v in combos.most_common()])+details('Controls and review',table([r for s in controls for r in det[s]]) if controls else '<p>No labelled controls were supplied. Control performance cannot be assessed.</p>'))
  body+=section('quality','4 · How much DNA was usable?', '<div class="plots">'+donut('Read processing',c.Counter({k:sum(v[k] for v in qrows.values()) for k in qcolors}),qcolors,'Separate pairs may still contain useful DNA.')+scatter(ss)+'</div>'+details('Exact quality counts',table([samples[s] for s in ss])))

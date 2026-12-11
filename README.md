@@ -24,6 +24,18 @@
 
 > Development branch: new features are not yet validated. For the tested paired-end workflow, use the [stable release](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/releases/tag/v3.0.0).
 
+## Refined v3.0 development validation
+
+This branch integrates the Kafue pilot's two additional candidate recovery modes after baseline fragment classification. All 427 published ASVs (MK131764–MK132190) remain excluded from the production database. The frozen 205-reference panel is unchanged; the exact reference subset used by the held-out mock test is permitted. Other custom reference panels are not yet validated for this rescue implementation.
+
+Native BLAST+ pilot on eight real Kafue libraries: 39,295 pairs, 9,468 baseline target-labelled fragments, 1,778 partial-reference rescues and 10,195 joint-mate rescues, 21,441 total. The held-out in-silico specificity challenge returned 144/144 non-target tests, 2/2 artifacts and 3/3 real regression cases passed. These are computational results, not clinical sensitivity/specificity. No target signal is not confirmed absence of infection. Single-fragment evidence is retained and reported as trace review.
+
+The new Snakemake integration is awaiting the end-to-end Kafue regression test. Run from the refinement branch with the existing trypits environment:
+```bash
+CORES=8 bash Run.sh --reads /path/to/Kafue/raw_reads --profile aits --out /path/to/new_results
+```
+The Kafue observed AITSF variant uses two spacer bases. Read other datasets with the actual laboratory primer sequences and spacer settings. Results include the unchanged baseline `fragment_evidence_refined/`, new `fragment_evidence_sensitive/summary.tsv`, `rescued_fragments.tsv` and `taxon_evidence.tsv`, and the comprehensive report in `visual_results/report.html`. ASV generation and LULU are unchanged; fragment detection and ASV counts are not summed together. The original ASV-oriented basic report remains separate.
+
 ## 1. What does this software do?
 
 Trypanosomes are microscopic parasites that can infect people and animals. ITS1 is a region of their DNA that can help distinguish different groups of trypanosomes.
@@ -302,7 +314,9 @@ Open `results/visual_results/report.html` in a browser. The original basic repor
 | report.html | Original basic summary of variants and quality |
 | qc.tsv | Read recovery for each sample |
 | sample_detection.tsv | Candidate target evidence and review status |
-| fragment_evidence_refined/taxon_evidence.tsv | Refined fragment counts by sample and taxon |
+| fragment_evidence_refined/taxon_evidence.tsv | Baseline refined fragment counts by sample and taxon |
+| fragment_evidence_sensitive/summary.tsv | Baseline, partial-reference and joint-mate recovery counts |
+| fragment_evidence_sensitive/taxon_evidence.tsv | Integrated candidate evidence by taxon and mode |
 | fragment_evidence/primer_bounded_lengths.tsv | Observed primer-bounded lengths |
 | variants.tsv | Representative sequences and assignments |
 | variants.fasta | Representative DNA sequences |
