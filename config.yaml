@@ -10,3 +10,4 @@ min_identity: 90
 min_query_coverage: 90
 near_best_fraction: 0.95
 min_candidate_reads: 10
+diagnostic_backend: db

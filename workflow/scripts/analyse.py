@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import shutil
 import math
+from competitive import FIELDS,parse,call,near
 
 def rc(s):
     return s.translate(str.maketrans("ACGT", "TGCA"))[::-1]
@@ -60,29 +61,13 @@ QC = ["sample", "role", "input_pairs", "fastp_merged", "fastp_unmerged_pairs", "
 TAX = ["sample", "role", "taxon", "merged_fragments", "partial_fragments", "total_fragments", "status", "control_status"]
 
 def taxonomy_calls(hits_path, meta, min_id, min_cov, fraction):
-    hits = defaultdict(list)
-    with open(hits_path) as fh:
-        for line in fh:
-            q, s, p, cov, score = line.rstrip().split("\t")
-            p, cov, score = map(float, (p, cov, score))
-            if cov >= min_cov:
-                hits[q].append((s, p, cov, score))
-    output = {}
-    for q, vals in hits.items():
-        vals.sort(key=lambda x: (-x[3], -x[1], -x[2], x[0]))
-        first = vals[0]
-        near = [x for x in vals if x[3] >= first[3] * fraction]
-        taxa = {meta[x[0]] for x in near}
-        if first[1] < min_id:
-            taxon, status = "Unresolved", "low_identity"
-        elif len(taxa) != 1:
-            taxon, status = "Ambiguous", "competing_taxa"
-        elif not all(x[1] >= min_id for x in near):
-            taxon, status = "Ambiguous", "near_hit_below_identity"
-        else:
-            taxon, status = taxa.pop(), ("candidate" if first[1]>=95 else "divergent_candidate") if taxon_or_not(first, meta) else "non_target"
-        output[q] = dict(taxon=taxon, assignment=status, identity=first[1], query_coverage=first[2],
-                         bitscore=first[3], near_best_accessions=";".join(sorted({x[0] for x in near})))
+    output={}
+    for q,h in parse(hits_path,min_cov).items():
+        taxon=call(h,meta,min_id,fraction); n=near(h,fraction); first=max(n,key=lambda x:x[1])
+        status='candidate' if first[4]>=95 else 'divergent_candidate'
+        if taxon in ('Ambiguous','Unresolved'):status='review'
+        elif not (taxon.startswith('Trypanosoma ') or taxon=='Trypanozoon'):status='non_target'
+        output[q]=dict(taxon=taxon,assignment=status,identity=first[4],query_coverage=first[5],bitscore=first[1],near_best_accessions=';'.join(sorted({x[0] for x in n})))
     return output
 
 def taxon_or_not(hit, meta):
@@ -130,6 +115,9 @@ def run_sample(a):
          "-j", out/"fastp.json", "-h", out/"fastp.html", "-w", min(a.threads,16),
          "--overlap_len_require", 30, "--overlap_diff_limit", 3, "--overlap_diff_percent_limit", 5,
          "--length_required", a.min_length, "--disable_trim_poly_g", "--dont_eval_duplication"])
+    for key in ("merged","r1","r2","orphan1","orphan2"):
+        if not paths[key].exists():
+            with gzip.open(paths[key],"wt"):pass
     j = json.loads((out/"fastp.json").read_text())
     input_pairs = j["summary"]["before_filtering"]["total_reads"] // 2
     if input_pairs!=raw_pairs: raise ValueError("fastp input count differs from validated FASTQ")
@@ -171,8 +159,11 @@ def run_sample(a):
             filtered = []
             for stream in streams:
                 dest=work/(stream+".fa")
-                run(["vsearch","--fastq_filter",paths[stream],"--fastq_maxee",a.max_ee,
-                     "--fastq_maxns",0,"--fastq_minlen",a.min_length,"--fastaout",dest])
+                if qc[{"full":"merged_primer_pass","partial1":"partial_primer_pass","orphan_trim":"orphan_primer_pass"}[stream]]:
+                    run(["vsearch","--fastq_filter",paths[stream],"--fastq_maxee",a.max_ee,
+                         "--fastq_maxns",0,"--fastq_minlen",a.min_length,"--fastaout",dest])
+                else:
+                    dest.write_text("")
                 filtered.append(dest)
             combined = work/(branch+".fa")
             with open(combined,"wb") as dst:
@@ -213,7 +204,7 @@ def run_sample(a):
                 if len(ts)==1: counts[next(iter(ts))]+=abundance(q)
             hitfile=work/(branch+"_blast.tsv")
             run(["blastn","-task","blastn","-query",targets,"-subject",a.reference,"-dust","no","-evalue","1e-10",
-                 "-max_target_seqs",max(500,len(meta)),"-max_hsps",1,"-outfmt","6 qseqid sseqid pident qcovhsp bitscore","-out",hitfile])
+                 "-max_target_seqs",max(500,len(meta)),"-max_hsps",1,"-outfmt","6 "+FIELDS,"-out",hitfile])
             calls=taxonomy_calls(hitfile,meta,a.min_identity,a.min_query_coverage,a.near_best_fraction)
             for vid,(seq,support) in variants.items():
                 row=dict(sample=a.sample, role=a.role, branch=branch, variant=vid,length=len(seq),
@@ -229,6 +220,7 @@ def run_sample(a):
     write_tsv(out/"variants.tsv",rows,VAR)
     write_tsv(out/"qc.tsv",[qc],QC)
     log.close()
+    shutil.rmtree(work)
 
 def report(a):
     out=Path(a.out)

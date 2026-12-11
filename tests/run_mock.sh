@@ -15,3 +15,4 @@ with p.open("w",newline="") as f:
 PY
 ./run_pipeline.sh --config samples="$d/samples.tsv" reference_fasta="$d/reference.fasta" reference_taxonomy="$d/taxonomy.tsv" outdir="$d/results"
 python tests/assert_mock.py "$d/results"
+python tests/assert_diagnostic.py "$d/results"
