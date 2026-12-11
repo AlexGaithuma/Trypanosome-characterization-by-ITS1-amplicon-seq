@@ -6,8 +6,7 @@ cd "$(dirname "$(realpath "$0")")"
 ROOT=$(realpath ..)
 OLD=${OLD:-$(realpath ../ITS1_v3.0.0-rc6)}
 CORES=${CORES:-8}
-export ITS_RSCRIPT="${ITS_RSCRIPT:-/data2/Alex_MulengaLab/envs/R-env/bin/Rscript}"
-if [[ ! -x "$ITS_RSCRIPT" ]]; then export ITS_RSCRIPT=Rscript; fi
+export ITS_RSCRIPT="${ITS_RSCRIPT:-Rscript}"
 [[ -d "$OLD" && "$OLD" != "$PWD" ]] || exit 1
 if [[ -f .rc5_reuse ]]; then [[ $(cat .rc5_reuse) == "$OLD" ]] || exit 1; fi
 # Guard against accidentally overwriting outputs linked to the source run.
