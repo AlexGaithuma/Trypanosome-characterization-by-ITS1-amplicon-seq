@@ -8,6 +8,7 @@
 ![Input](https://img.shields.io/badge/Input-Paired_FASTQ-E69F00)
 ![Platform](https://img.shields.io/badge/Platform-Linux-009E73)
 ![Development](https://img.shields.io/badge/v4-Under_development-CC79A7)
+[![Stable release](https://img.shields.io/badge/Stable-v3.0.0-0072B2)](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/releases/tag/v3.0.0)
 
 **[Start here](#1-what-does-this-software-do) · [Computer setup](#4-install-the-current-workflow) · [Try an example](#5-try-the-example) · [Prepare samples](#6-prepare-your-own-samples) · [Understand results](#8-open-and-understand-your-results)**
 
@@ -309,15 +310,30 @@ Open results/report.html in a browser.
 
 A fragment count is not a parasite count. Variant counts and fragment counts are separate summaries. Do not add them together. Trypanozoon is reported as a group rather than an unsupported species identification. A sample with no target evidence is not necessarily free of infection. Review the controls and quality information.
 
+### Read your results in the right order
+
+| First check | Then ask |
+|---|---|
+| qc.tsv | Did the sample provide enough usable sequence evidence? |
+| sample_detection.tsv | Which target groups have candidate or trace evidence? |
+| Negative controls | Could contamination explain any candidate signal? |
+| variants.tsv and variants.fasta | Which representative sequences support the assignments? |
+
+The current candidate-review threshold is 10 fragments, not an experimentally established detection limit. A negative control with target evidence triggers review of that taxon. Positive controls should be checked against their expected contents; the software does not automatically establish that every positive control passed.
+
+### What has been tested?
+
+The stable v3.0.0 computational benchmark recovered 150/150 simulated held-out target fragments across four taxonomic groups, recovered 400/400 fragments in an equal-abundance challenge, rejected 20/20 primer-dimer-like fragments, and returned no target assignments for the simulated negative control. Five minority fragments were retained as trace evidence. These results apply to the stable engine, not to untested development features. See [release acceptance](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/blob/v3.0.0/RELEASE_STATUS.md).
+
 ## 9. Scientific methods and references
 
 - [Original ITS1 study — Gaithuma et al. (2019)](https://doi.org/10.1371/journal.pntd.0006842)
-- [fastp](https://github.com/OpenGene/fastp)
-- [Cutadapt](https://cutadapt.readthedocs.io/)
-- [VSEARCH](https://github.com/torognes/vsearch)
-- [BLAST+](https://blast.ncbi.nlm.nih.gov/)
-- [LULU](https://github.com/tobiasgf/lulu)
-- [Snakemake](https://snakemake.readthedocs.io/)
+- Chen et al. (2018). fastp: an ultra-fast all-in-one FASTQ preprocessor. [Bioinformatics](https://doi.org/10.1093/bioinformatics/bty560) · [Software](https://github.com/OpenGene/fastp)
+- Martin (2011). Cutadapt removes adapter sequences from high-throughput sequencing reads. [EMBnet.journal](https://doi.org/10.14806/ej.17.1.200) · [Software](https://cutadapt.readthedocs.io/)
+- Rognes et al. (2016). VSEARCH: a versatile open source tool for metagenomics. [PeerJ](https://doi.org/10.7717/peerj.2584) · [Software](https://github.com/torognes/vsearch)
+- Camacho et al. (2009). BLAST+: architecture and applications. [BMC Bioinformatics](https://doi.org/10.1186/1471-2105-10-421) · [Software](https://blast.ncbi.nlm.nih.gov/)
+- Frøslev et al. (2017). Algorithm for post-clustering curation of DNA amplicon data yields reliable biodiversity estimates. [Nature Communications](https://doi.org/10.1038/s41467-017-01312-x) · [Software](https://github.com/tobiasgf/lulu)
+- Mölder et al. (2021). Sustainable data analysis with Snakemake. [F1000Research](https://doi.org/10.12688/f1000research.29032.2) · [Software](https://snakemake.readthedocs.io/)
 
 See [scientific methods](docs/SCIENCE.md), [reference provenance](references/README.md) and [computational acceptance](RELEASE_STATUS.md). Historical study reproduction and upgrade procedures belong in separate documentation.
 
@@ -346,6 +362,13 @@ See [scientific methods](docs/SCIENCE.md), [reference provenance](references/REA
 | TSV | A text table with columns separated by tabs |
 | FASTA | DNA sequences with names, without per-base quality scores |
 
-## 11. License
+## 11. Citation, support and license
+
+If you use this software in research, cite the [original study](https://doi.org/10.1371/journal.pntd.0006842), the analytical tools above and the exact software release or Git commit you used. Record the primer sequences, reference version and analysis settings.
+
+For questions or reproducible errors, use [GitHub Issues](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/issues). Include your operating system, software version, command and error message. Do not upload confidential sample metadata.
 
 See [LICENSE](LICENSE).
+
+[↑ Return to the top](#-trypanosome-its1-sequence-analysis)
+
