@@ -215,7 +215,7 @@ This shortened table is for explanation only. The actual TSV must include all se
 Keep the original FASTQ files unchanged. From the software folder, generate a sample sheet using the included manifest tool:
 
 ```bash
-python workflow/scripts/manifest.py /path/to/reads --profile aits_table1
+python workflow/scripts/manifest.py /path/to/reads --profile AITSF_AITSR
 ```
 
 Replace /path/to/reads with the real folder containing your FASTQ files. The command writes samples.tsv and automatically pairs supported R1/R2 filenames. It refuses to overwrite an existing sheet.
@@ -254,20 +254,26 @@ Use the primer names from your laboratory records and the original publication. 
 
 Cox primer sequences and nesting order are independently documented in [Ahmed et al. 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2615751/). The Adams sequences and aliases above are documented in [Weber et al. 2019, Table 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC6792248/) (ITS1-out1/out2 and ITS1-in1/in2). Primer names can differ between papers: always compare the actual sequences.
 
-### Built-in profiles and historical read configurations
+### Select your primer pair
 
-| Software profile | Primer identity | Forward sequence | Reverse sequence | Spacer |
-|---|---|---|---|---:|
-| aits_table1 | Published AITSF / AITSR | CGGAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
-| aits | Observed AITSF-like read prefix / AITSR | CGAAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC | 2 |
-| zimbabwe | ITS3 / AITSR hybrid observed in historical local reads | GGAAGCAAAAGTCGTAACAAGG | AGGAAGCCAAGTCATCCATC | 2 |
+For the published AITSF and AITSR primers, select `AITSF_AITSR`. The other published pairs in the literature table can be entered using the custom option; they require assay-specific validation.
 
-The observed AITSF-like sequence differs at base 3 from the published AITSF. It is not a newly published primer. The ITS3/AITSR combination is not the published Cox ITS3/ITS4 pair. Historical profile keys are retained to avoid breaking existing commands.
+<details>
+<summary>Historical sequencing configurations — only for reproducing older datasets</summary>
+
+| Profile | Forward sequence (5′–3′) | Reverse sequence (5′–3′) |
+|---|---|---|
+| AITSF_variant_AITSR | CGAAAGTTCACCGATATTGC | AGGAAGCCAAGTCATCCATC |
+| ITS3_AITSR | GGAAGCAAAAGTCGTAACAAGG | AGGAAGCCAAGTCATCCATC |
+
+These are observed historical read configurations, not additional published primer pairs. The first differs from published AITSF at base 3; the second combines Cox ITS3 with AITSR rather than ITS4. Both default to two leading spacer bases. Older command aliases remain accepted for reproducibility.
+
+</details>
 
 For a new library made with the published AITSF/AITSR pair and two leading diversity bases, use:
 
 ```bash
-python workflow/scripts/manifest.py /path/to/reads --profile aits_table1
+python workflow/scripts/manifest.py /path/to/reads --profile AITSF_AITSR
 ```
 
 For ITS1 CF/ITS1 BR, for example, if reads start directly at the primers with no leading spacer:
