@@ -140,14 +140,20 @@ The integrated environment was successfully installed and tested on Linux x86-64
 ## 5. Try the example
 
 ```bash
-bash Run.sh --example example_test
+bash Run.sh --example
 ```
 
-Choose a new output directory if you repeat the test. The example generates simulated paired reads with known expected results and checks the analytical outputs. Open example_test/results/report.html in your browser.
-
-This is a computational example, not an experimental infection dataset.
+The example extracts the bundled real paired-end reads, generates the sample sheet using the historical Zimbabwe primer profile and runs both analytical pathways with the bundled reference database. Open `example_results/results/report.html` in your browser. The new launcher awaits end-to-end testing; the historical primer configuration must be confirmed against the bundled reads. For the previously validated simulated control test, run `bash Run.sh --mock`.
 
 ## 6. Prepare your own samples
+
+For a directory of paired FASTQ files, run:
+
+```bash
+bash Run.sh --reads /path/to/reads
+```
+
+Enter the actual primer profile and spacer length when prompted. The launcher generates the sample sheet and runs the workflow. Samples are initially labelled unknown; for control-aware analysis use the sample-sheet procedure below. The following detailed instructions are for advanced use.
 
 ### 🔵 Step A — Organize the sequencing files
 
@@ -282,7 +288,7 @@ From the software directory:
 CORES=8 bash Run.sh --samples samples.tsv
 ```
 
-This uses samples.tsv and writes to results in your current directory by default. The new launcher is awaiting execution testing. The original study launcher is preserved as Reproduce_study.sh.
+This uses samples.tsv and writes to results in your current directory by default. The simplified real-read launcher is awaiting execution testing. The original study launcher is preserved as Reproduce_study.sh.
 
 ## 8. Open and understand your results
 
