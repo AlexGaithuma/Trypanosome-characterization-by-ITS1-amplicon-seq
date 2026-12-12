@@ -38,9 +38,9 @@ These are candidate DNA fragments from eight Kafue libraries, not confirmed infe
 <summary>Detailed validation and reference scope</summary>
 
 
-Version 3.0.0 includes two additional candidate recovery modes after baseline fragment classification. All 427 published ASVs (MK131764–MK132190) remain excluded from the production database. The frozen 205-reference panel is unchanged; the exact reference subset used by the held-out mock test is permitted. Other custom reference panels are not yet validated for this rescue implementation.
+Version 3.0.0 includes two additional candidate recovery modes after baseline fragment classification. All 427 published ASVs (MK131764–MK132190) remain excluded from the production database. The frozen 205-reference panel is unchanged; the exact reference subset used by the held-out mock test is permitted. The rescue engine rejects arbitrary custom reference panels; exact subsets of the frozen panel are permitted for held-out tests.
 
-Native BLAST+ pilot on eight real Kafue libraries: 39,295 pairs, 9,468 baseline target-labelled fragments, 1,778 partial-reference rescues and 10,195 joint-mate rescues, 21,441 total. The held-out in-silico specificity challenge returned 144/144 non-target tests, 2/2 artifacts and 3/3 real regression cases passed. These are computational results, not clinical sensitivity/specificity. No target signal is not confirmed absence of infection. Single-fragment evidence is retained and reported as trace review.
+Native BLAST+ pilot on eight real Kafue libraries: 39,295 pairs, 9,468 baseline target-labelled fragments, 1,778 partial-reference rescues and 10,195 joint-mate rescues, 21,441 total. The held-out in-silico challenge returned zero false rescues in 144 simulated non-target cases derived from eight distinct biological ITS-containing sequences; two artifact controls and three real regression cases also passed. The Kafue libraries were used during refinement, not as a fully blinded external accuracy cohort. These are computational results, not laboratory diagnostic sensitivity or specificity. No target signal is not confirmed absence of infection. Single-fragment evidence is retained and reported as trace review.
 
 The integrated Snakemake workflow passed all 15 steps on the eight Kafue libraries on 2026-12-11 (7 min 27 s reported runtime). All eight fragment summaries reproduced the pilot exactly, and the graphical HTML report was generated. The same eight-library dataset is included as the bundled example. To analyze the original reads directly with the existing trypits environment:
 ```bash
@@ -60,55 +60,78 @@ It is a research tool, not a clinical diagnostic test.
 
 ## Workflow at a glance
 
-**From raw reads to parasite DNA evidence — two complementary pathways, one report.**
+**Two complementary analytical pathways from the original paired reads.** The variant pathway characterizes representative sequences; the independent fragment pathway reports candidate detection evidence. Both use the same reference panel. LULU changes eligible variant counts only, never raw-fragment detection.
 
 ```mermaid
 flowchart TD
-    A["🧬 Paired FASTQ + primers + controls"] --> B["⚡ Input checks"]
-    B --> C["🔵 Discover variants<br/>fastp · Cutadapt · VSEARCH"]
-    B --> D["🟠 Recover fragment evidence<br/>Primer trimming · adaptive mate analysis"]
-    C --> E["BLAST+ identification<br/>Taxon-compatible LULU curation"]
-    D --> F["Competitive BLAST+<br/>Baseline · partial-reference · joint-mate rescue"]
-    R[("ITS1 reference library")] --> E
-    R --> F
-    E --> G["📊 Results & control review<br/>Taxa · fragment counts · ASVs · QC"]
-    F --> G
+    A["Original paired FASTQ + sample sheet<br/>Primers, spacer, IDs and control roles"] --> B["Input and paired-read checks"]
+    B --> C
+    B --> H
+    subgraph VAR["A · Variant characterization"]
+      direction TB
+      C["fastp: quality processing and overlap merging<br/>Insert-size histogram for QC"] --> D["Cutadapt: primer removal<br/>Merged candidates and forward partial reads"]
+      D --> E["VSEARCH: separate merged and partial branches<br/>EE filter, dereplication, UNOISE, chimera screening"]
+      E --> F["Unique nearest-variant counts<br/>Competitive BLAST+ annotation"]
+      F --> G["Across-sample aggregation<br/>Basic report, QC, uncurated variants"]
+    end
+    subgraph FRAG["B · Independent raw-fragment evidence"]
+      direction TB
+      H["Original R1/R2: exact anchored primers<br/>Quality/length checks, short-product rejection"] --> I["BLAST+ of unique mate sequences<br/>Competitive pair or single-mate calls"]
+      I --> J["Baseline refinement<br/>Weak-mate rules and adaptive R2 EE ≤ 2"]
+      J --> K["Revisit unresolved, ambiguous and short-rejected pairs<br/>Original reads; up to 2 primer substitutions"]
+      K --> L["Competitive BLAST+ rescue<br/>Partial-reference or divergent joint-mate candidates"]
+      J --> M["Integrated fragment evidence<br/>Preserve existing labels; one record per original pair"]
+      L --> M
+    end
+    R[("Frozen ITS1 FASTA + taxonomy<br/>205 reference records")] -.-> F
+    R -.-> I
+    R -.-> J
+    R -.-> L
+    G --> N["LULU: eligible variants only<br/>Same taxon, branch and length; 97% match"]
+    M --> P["Sample and control-review status<br/>Candidate, trace, no target or insufficient data"]
+    G --> Q["Graphical HTML report<br/>Separate fragment and variant tables, QC and FASTA"]
+    N --> Q
+    M --> Q
+    P --> Q
     classDef input fill:#56B4E9,color:#102536,stroke:#0072B2
     classDef variant fill:#0072B2,color:#fff,stroke:#004B78
     classDef fragment fill:#E69F00,color:#17212b,stroke:#986600
     classDef reference fill:#CC79A7,color:#17212b,stroke:#8B416B
     classDef output fill:#009E73,color:#fff,stroke:#00694D
     class A,B input
-    class C,E variant
-    class D,F fragment
+    class C,D,E,F,G,N variant
+    class H,I,J,K,L,M,P fragment
     class R reference
-    class G output
+    class Q output
 ```
 
 | 🔵 Discover | 🟠 Recover | 🟢 Interpret |
 |---|---|---|
-| Representative variants, denoising and chimera screening | Original paired and informative partial reads | Taxonomic evidence, controls and uncertainty |
+| Full/partial representatives, denoising and chimera screening | Baseline calls, adaptive R2 refinement and two targeted rescue modes | Candidate DNA evidence, separate variant counts, controls and uncertainty |
 
 Variant and fragment counts are complementary, not additive. Fragment percentages are not parasite abundance. Interpret non-detection in the context of assay performance and sample quality (see Section 8).
 
 ## 2. What do I need?
 
-The currently tested workflow accepts paired-end Illumina FASTQ files. Each sample needs two files (R1 and R2), the PCR primer sequences and a unique sample name. Keep positive and negative controls as separate samples.
+The currently tested workflow accepts demultiplexed paired-end Illumina FASTQ files. Each sample needs matching R1 and R2 files, the actual sequenced PCR primer sequences, the number of leading spacer bases, a unique sample ID and a role. Keep positive and negative controls as separate samples with accurate roles.
 
 Sanger, single-end and long-read support are development objectives, not currently supported inputs.
 
 ## 3. How does it work?
 
-| Step | What happens | Software |
+| Pathway | Operation | Implementation |
 |---|---|---|
-| 1 | Check read quality and estimate overlapping fragment lengths | fastp |
-| 2 | Remove PCR primers | Cutadapt |
-| 3 | Find representative DNA sequences and remove candidate chimeras | VSEARCH |
-| 4 | Compare sequences and paired fragments with known DNA | BLAST+ |
-| 5 | Compare similar variants within compatible groups | LULU |
-| 6 | Save results and quality information | Python, Snakemake |
+| A — variants | Quality processing, merge compatible overlaps, record observed insert-size distribution | fastp |
+| A — variants | Require both primer boundaries for merged reads; retain trimmed forward reads from eligible unmerged pairs and forward orphans | Cutadapt |
+| A — variants | EE ≤ 5, minimum length 100 bp, dereplication, UNOISE (minimum support 4), de novo chimera screening and unique nearest-variant assignment (98% identity, 99% query and target coverage); separately for merged and partial branches | VSEARCH, default settings |
+| A — variants | Annotate representatives with 90% minimum identity and query coverage and a 95%-of-best competition window (default settings) | BLAST+, Python |
+| A — variants | Curate eligible candidates within the same taxon, merged/partial branch and exact length; 97% sequence match, 95% relative co-occurrence, minimum abundance ratio 1 | LULU |
+| B — fragments | Independently process original R1/R2; exact anchored primers, bounded-length checks, quality-filtered sequence or high-quality prefix; BLAST+ of unique mate sequences and competitive pair/single-mate calls | diagnostic_fast.py, BLAST+ |
+| B — fragments | Refine weak-mate ambiguity and evaluate R2-only candidates using an EE ≤ 2 prefix when required | refine_fragments.py |
+| B — fragments | Revisit only unresolved, ambiguous and short-rejected pairs using anchored primer evidence (≤ 2 substitutions), quality-filtered mates and partial-reference or joint divergent support. Preserve prior named assignments. | sensitive_rescue.py, rescue_policy.py, BLAST+ |
+| Reporting | Variant/QC summary, LULU comparison, final fragment evidence and sample/control review; graphical HTML and downloadable tables | finalize.py, visual_report.py, Snakemake |
 
-Reads that do not overlap can still contain useful information. The workflow retains separate partial-fragment evidence rather than pretending that missing sequence was measured.
+The fastp overlap histogram is advisory QC, not a sample-specific exclusion gate or an exact length estimate for every fragment. With fastp 1.0.1, histogram counts come from thread 0; the unknown bin includes non-overlapping pairs and large insert estimates (≥512 bp). Use the recorded evaluated-pair denominator. Raw-fragment detection does not consume fastp-filtered reads. The two paths are deliberately distinct; their counts must not be added. EE means expected sequencing errors calculated from base quality scores.
 
 ## 4. Install the current workflow
 
@@ -155,7 +178,7 @@ Verify the installation:
 Rscript --vanilla -e 'library(lulu); stopifnot(as.character(packageVersion("lulu")) == "0.1.0")'
 ```
 
-The integrated environment was successfully installed and tested on Linux x86-64 on 2026-12-11. R loaded LULU 0.1.0 successfully, and the simulated example completed all seven workflow steps, recovered 400/400 target pairs, rejected 20/20 primer dimers, and produced no target calls in simulated decoy/negative controls. This verifies integrated workflow operation, not exact equivalence of all LULU curation decisions to the previous source build. Advanced users may optionally set ITS_RSCRIPT to a compatible Rscript executable.
+The Conda environment and LULU installation were tested on Linux x86-64 during earlier v3.0.0 development. The earlier simulated benchmark and current eight-library refined acceptance are reported separately in [RELEASE_STATUS.md](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/blob/v3.0.0/RELEASE_STATUS.md). The refined native workflow passed via `Run.sh --reads`; a fresh-clone end-to-end execution of the `--example` wrapper has not been independently observed. Advanced users may optionally set ITS_RSCRIPT to a compatible Rscript executable.
 
 > [!NOTE]
 > Conda creates a separate collection of software called an environment. Activate trypits each time you open a new terminal to run the pipeline.
@@ -249,7 +272,11 @@ Open samples.tsv in Excel, LibreOffice Calc or a plain text editor. Select **Tab
 
 The manifest initially labels samples unknown. Edit the roles to reflect your experiment. Do not label a sample negative merely because you expect no infection.
 
-For metadata-based reporting, keep a separate tab-separated table with a unique `sample` column and actual host, location, date, treatment or other attributes. The graphical report supports supplied metadata; do not invent missing values. See the report script's `--help` for supported options.
+For metadata-based reporting, keep a separate tab-separated table with a unique `sample` column and actual host, location, date, treatment or other attributes. The graphical report accepts optional metadata through its Python entry point (the default `Run.sh` launcher does not expose metadata options). After analysis, use the following command with your actual grouping column, for example `host`. Do not invent missing values.
+
+```bash
+python workflow/scripts/visual_report.py --input results --metadata metadata.tsv --group host --output results/visual_results/report.html
+```
 
 > [!IMPORTANT]
 > Check that all seven columns are present, sample IDs are unique, paths exist, every R1 has the correct R2, and primer sequences match your experiment. Use absolute paths in the current launcher.
@@ -311,7 +338,7 @@ From the software directory:
 CORES=8 bash Run.sh --samples samples.tsv
 ```
 
-This uses samples.tsv and writes to results in your current directory by default. The simplified real-read launcher passed the eight-library Kafue end-to-end test. Historical study reproduction and RC6 upgrade utilities are preserved in the [original release source](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/tree/2aaaab5f67fa325bdd842917b34837993f3c1b94). They are not current entry points.
+This uses the specified samples.tsv and writes to `results` relative to the directory from which you launch it by default. To select another output directory, append `--out /path/to/results`. The simplified real-read launcher passed the eight-library Kafue end-to-end test. Historical study reproduction and RC6 upgrade utilities are preserved in the [original release source](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/tree/2aaaab5f67fa325bdd842917b34837993f3c1b94). They are not current entry points.
 
 ## 8. Open and understand your results
 
@@ -323,16 +350,19 @@ Open `results/visual_results/report.html` in a browser. The original basic repor
 |---|---|
 | visual_results/report.html | Comprehensive graphical results explorer and downloadable tables |
 | report.html | Original basic summary of variants and quality |
-| qc.tsv | Read recovery for each sample |
+| qc.tsv | Variant-pathway read processing and recovery, not final fragment detection depth |
 | sample_detection.tsv | Candidate target evidence and review status |
 | fragment_evidence_refined/taxon_evidence.tsv | Baseline refined fragment counts by sample and taxon |
 | fragment_evidence_sensitive/summary.tsv | Baseline, partial-reference and joint-mate recovery counts |
-| fragment_evidence_sensitive/taxon_evidence.tsv | Integrated candidate evidence by taxon and mode |
+| fragment_evidence_sensitive/taxon_evidence.tsv | Final fragment counts by sample, taxon and evidence mode (including unresolved/non-target categories) |
+| fragment_evidence_sensitive/fragment_calls.tsv | One record per original read pair; baseline and final evidence |
+| fragment_evidence_sensitive/rescued_fragments.tsv | Only additional rescued candidates and supporting reference accessions |
 | fragment_evidence/primer_bounded_lengths.tsv | Observed primer-bounded lengths |
 | variants.tsv | Representative sequences and assignments |
 | variants.fasta | Representative DNA sequences |
 | lulu_comparison.tsv | Exploratory comparison before and after variant curation |
 | curated_asvs.fasta | Curated representative sequences |
+| curated_asv_counts.tsv | Sample-by-variant counts after eligible LULU curation |
 
 A fragment count is not a parasite count. Variant counts and fragment counts are separate summaries. Do not add them together. Trypanozoon is reported as a group rather than an unsupported species identification. Interpret non-detection using the published assay sensitivity, sample quality and controls described below. Review the controls and quality information.
 
@@ -345,7 +375,18 @@ A fragment count is not a parasite count. Variant counts and fragment counts are
 | Negative controls | Could contamination explain any candidate signal? |
 | variants.tsv and variants.fasta | Which representative sequences support the assignments? |
 
-The current candidate-review threshold is 10 fragments, not an experimentally established detection limit. A negative control with target evidence triggers review of that taxon. Positive controls should be checked against their expected contents; the software does not automatically establish that every positive control passed.
+The final fragment status is determined as follows (not by ASV counts):
+
+| Condition | Reported status |
+|---|---|
+| Fewer than 10 original pairs | `insufficient_data` |
+| 10 or more original pairs, no target-labelled fragments | `no_target_candidate_not_confirmed_negative` |
+| 10 or more original pairs, 1–9 target fragments for a taxon | `trace_review` |
+| At least 10 target fragments, same taxon observed in a negative control | `negative_control_signal_review` |
+| At least 10 target fragments, negative controls present and no signal for that taxon in them | `candidate_review` |
+| At least 10 target fragments, no negative control included | `candidate_uncontrolled` |
+
+These are reporting rules, not an experimentally established detection limit or a validated contamination model. Review all negative-control signals, including trace counts, and check positive controls against their expected contents manually. The software does not automatically prove that controls passed.
 
 ### Published experimental sensitivity
 
@@ -373,7 +414,7 @@ Build on the published assay and stable v3 engine by evaluating correct fragment
 
 ### What has been tested?
 
-The original v3.0.0 computational benchmark recovered 150/150 simulated held-out target fragments across four taxonomic groups, recovered 400/400 fragments in an equal-abundance challenge, rejected 20/20 primer-dimer-like fragments, and returned no target assignments for the simulated negative control. Five minority fragments were retained as trace evidence. These results apply to the original v3.0.0 engine; refined acceptance results are described above. See [release acceptance](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/blob/v3.0.0/RELEASE_STATUS.md).
+The historical pre-refinement v3.0.0 computational benchmark recovered 150/150 simulated held-out target fragments across four taxonomic groups, recovered 400/400 fragments in an equal-abundance challenge, rejected 20/20 primer-dimer-like fragments, and returned no target assignments for the simulated negative control. Five minority fragments were retained as trace evidence. These are historical results, not a repeat of those tests on the final refined engine. The current refined acceptance results are described above. See [release acceptance](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/blob/v3.0.0/RELEASE_STATUS.md).
 
 ## 9. Scientific methods and references
 
