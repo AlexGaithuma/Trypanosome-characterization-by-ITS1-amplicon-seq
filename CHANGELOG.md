@@ -1,6 +1,13 @@
 # Changelog
 
-## 3.0.0 — 2026-12-11
+## 3.0.0 — refined revision, 2026-12-11
+
+- Partial-reference and joint-mate divergent recovery with retained trace evidence and unchanged production references.
+- Integrated R/LULU environment, graphical report and eight checksum-verified Kafue example libraries.
+- Native workflow: 15/15 steps; 39,295 input pairs; 9,468 baseline and 11,973 additional candidates (21,441 total).
+- In-silico specificity panel: 144/144 non-target, 2/2 artifact and 3/3 real regression cases passed. Not laboratory diagnostic validation.
+
+## 3.0.0 — original revision, 2026-12-11
 
 Stable research-use release based on the accepted RC7 implementation.
 
