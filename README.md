@@ -83,7 +83,9 @@ flowchart TD
       J --> M["Integrated fragment evidence<br/>Preserve existing labels; one record per original pair"]
       L --> M
     end
-    R[("Frozen ITS1 FASTA + taxonomy<br/>205 reference records")] -.-> F
+    S["GenBank accession-versioned source records<br/>Original study references + supplementary records"] --> T["Offline reference preparation<br/>Orientation, flank extraction and taxonomy mapping"]
+    T --> R[("Frozen ITS1 reference library<br/>199 target-labelled + 6 non-target records<br/>FASTA + accession/taxonomy/region table")]
+    R -.-> F
     R -.-> I
     R -.-> J
     R -.-> L
@@ -101,7 +103,7 @@ flowchart TD
     class A,B input
     class C,D,E,F,G,N variant
     class H,I,J,K,L,M,P fragment
-    class R reference
+    class S,T,R reference
     class Q output
 ```
 
@@ -110,6 +112,33 @@ flowchart TD
 | Full/partial representatives, denoising and chimera screening | Baseline calls, adaptive R2 refinement and two targeted rescue modes | Candidate DNA evidence, separate variant counts, controls and uncertainty |
 
 Variant and fragment counts are complementary, not additive. Fragment percentages are not parasite abundance. Interpret non-detection in the context of assay performance and sample quality (see Section 8).
+
+### ITS1 reference library
+
+The reference preparation shown in purple is performed **before distribution**, not repeated for every sample. The released workflow uses the supplied, checksum-verified 205-record panel for both analytical pathways. The database is not assembled from the input reads or extended automatically during analysis.
+
+| Reporting group | Reference records |
+|---|---:|
+| Trypanozoon | 54 |
+| Trypanosoma congolense | 50 |
+| Trypanosoma vivax | 47 |
+| Trypanosoma simiae | 24 |
+| Trypanosoma godfreyi | 6 |
+| Leishmania donovani | 5 |
+| Trypanosoma cruzi | 5 |
+| Trypanosoma rangeli | 5 |
+| Trypanosoma theileri | 5 |
+| Bodo caudatus | 1 |
+| Trypanosoma grosi | 1 |
+| Trypanosoma otospermophili | 1 |
+| Trypanosoma Tsavo complex | 1 |
+| **Total** | **205** |
+
+The panel includes 36 AITS-flanked regions, 39 alternate-forward-flank records, 60 partial 5-prime records and 70 untrimmed records. These region labels describe reference preparation, not a guarantee of complete ITS1 boundaries or independent species authentication. Trypanozoon combines *T. brucei*, *T. evansi* and *T. equiperdum*; the Tsavo complex remains a separate reporting group. *Leishmania donovani* and *Bodo caudatus* provide limited non-target representation. Absence of other taxa from the panel does not establish absence from a sample.
+
+[Reference documentation](references/README.md) · [Production FASTA](references/its1.fasta) · [Accession and taxonomy table](references/taxonomy.tsv) · [Original GenBank records](references/source_records.fasta)
+
+The 427 study-derived ASVs MK131764–MK132190 are excluded from production references. Do not substitute a new reference database without validating it and updating the frozen-panel policy.
 
 ## 2. What do I need?
 
