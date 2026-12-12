@@ -62,50 +62,9 @@ It is a research tool, not a clinical diagnostic test.
 
 **Two complementary analytical pathways from the original paired reads.** The variant pathway characterizes representative sequences; the independent fragment pathway reports candidate detection evidence. Both use the same reference panel. LULU changes eligible variant counts only, never raw-fragment detection.
 
-```mermaid
-flowchart TD
-    A["Original paired FASTQ + sample sheet<br/>Primers, spacer, IDs and control roles"] --> B["Input and paired-read checks"]
-    B --> C
-    B --> H
-    subgraph VAR["A · Variant characterization"]
-      direction TB
-      C["fastp: quality processing and overlap merging<br/>Insert-size histogram for QC"] --> D["Cutadapt: primer removal<br/>Merged candidates and forward partial reads"]
-      D --> E["VSEARCH: separate merged and partial branches<br/>EE filter, dereplication, UNOISE, chimera screening"]
-      E --> F["Unique nearest-variant counts<br/>Competitive BLAST+ annotation"]
-      F --> G["Across-sample aggregation<br/>Basic report, QC, uncurated variants"]
-    end
-    subgraph FRAG["B · Independent raw-fragment evidence"]
-      direction TB
-      H["Original R1/R2: exact anchored primers<br/>Quality/length checks, short-product rejection"] --> I["BLAST+ of unique mate sequences<br/>Competitive pair or single-mate calls"]
-      I --> J["Baseline refinement<br/>Weak-mate rules and adaptive R2 EE ≤ 2"]
-      J --> K["Revisit unresolved, ambiguous and short-rejected pairs<br/>Original reads; up to 2 primer substitutions"]
-      K --> L["Competitive BLAST+ rescue<br/>Partial-reference or divergent joint-mate candidates"]
-      J --> M["Integrated fragment evidence<br/>Preserve existing labels; one record per original pair"]
-      L --> M
-    end
-    S["GenBank accession-versioned source records<br/>Original study references + supplementary records"] --> T["Offline reference preparation<br/>Orientation, flank extraction and taxonomy mapping"]
-    T --> R[("Frozen ITS1 reference library<br/>199 target-labelled + 6 non-target records<br/>FASTA + accession/taxonomy/region table")]
-    R -.-> F
-    R -.-> I
-    R -.-> J
-    R -.-> L
-    G --> N["LULU: eligible variants only<br/>Same taxon, branch and length; 97% match"]
-    M --> P["Sample and control-review status<br/>Candidate, trace, no target or insufficient data"]
-    G --> Q["Graphical HTML report<br/>Separate fragment and variant tables, QC and FASTA"]
-    N --> Q
-    M --> Q
-    P --> Q
-    classDef input fill:#56B4E9,color:#102536,stroke:#0072B2
-    classDef variant fill:#0072B2,color:#fff,stroke:#004B78
-    classDef fragment fill:#E69F00,color:#17212b,stroke:#986600
-    classDef reference fill:#CC79A7,color:#17212b,stroke:#8B416B
-    classDef output fill:#009E73,color:#fff,stroke:#00694D
-    class A,B input
-    class C,D,E,F,G,N variant
-    class H,I,J,K,L,M,P fragment
-    class S,T,R reference
-    class Q output
-```
+![Compact workflow showing independent variant and raw-fragment pathways, shared ITS1 reference library and separate reporting outputs](docs/figures/workflow.svg)
+
+*Solid arrows: analysis flow. Purple dashed arrows: shared reference inputs. See Section 3 for detailed methods.*
 
 | 🔵 Discover | 🟠 Recover | 🟢 Interpret |
 |---|---|---|
