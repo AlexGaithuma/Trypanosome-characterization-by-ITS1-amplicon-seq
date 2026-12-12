@@ -11,7 +11,7 @@ Run `python references/build_panel.py references/source_records.fasta` to reprod
 
 Panel broadening included *T. vivax*, *T. godfreyi*, *T. congolense*, *T. simiae*, *T. brucei*, *T. theileri*, *T. equiperdum*, *T. rangeli*, *T. cruzi*, *Bodo caudatus* and *Leishmania donovani*. The NCBI search for *T. suis* returned no targeted ITS1 sequences under the applied criteria, so its coverage was not demonstrated.
 
-To adapt to new regions or marker designs, supply matching reference FASTA and accession/taxon TSV (unique IDs, accession and taxon columns required). Include independently authenticated species, within-species variants, sympatric non-targets and any known assay cross-amplification products. Do not relabel a sequence solely on one top hit or on insert length. If the reference includes other genera, their identities are retained as non-target results. Re-evaluate the classifier with held-out lineages and laboratory controls.
+The released sensitive-rescue engine verifies the frozen 205-record FASTA and taxonomy table. Do not replace these files for routine production runs. Exact subsets are permitted for controlled reference-holdout tests. New regions or reference panels require separate biological validation and explicit software development before integration. Include independently authenticated species, within-species variants, sympatric non-targets and any known assay cross-amplification products. Do not relabel a sequence solely on one top hit or on insert length. If the reference includes other genera, their identities are retained as non-target results. Re-evaluate the classifier with held-out lineages and laboratory controls.
 
 RC7 includes three independent T. vivax accessions (KM391825.1, KM391821.1,
 MW689621.1) selected based on full-query matches to previously divergent
@@ -20,4 +20,4 @@ The two Ethiopian isolates are from a study of rDNA heterogeneity (Fikru et
 al., 2016, doi:10.1016/j.vetpar.2016.02.013). The panel excludes the original
 publication's MK131764–MK132190 accessions. This extension was selected using
 the study data, so the improved assignment tiers are not an independent
-held-out accuracy estimate. See docs/validation/rc6_reference_extension_summary.tsv.
+held-out accuracy estimate. See the [historical RC6 reference extension summary](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/blob/2aaaab5f67fa325bdd842917b34837993f3c1b94/docs/validation/rc6_reference_extension_summary.tsv).

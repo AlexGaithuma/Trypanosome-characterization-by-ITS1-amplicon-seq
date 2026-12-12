@@ -1,3 +1,0 @@
-sample	role	input_pairs	fastp_merged	fastp_unmerged_pairs	fastp_forward_orphans	fastp_reverse_orphans	fastp_discarded_pairs	unknown_insert_pairs	insert_size_evaluated_pairs	insert_size_peak	insert_size_short_pairs	merged_primer_pass	partial_primer_pass	orphan_primer_pass	merged_ee_pass	partial_ee_pass	assigned_merged	assigned_partial	unassigned_after_ee	total_assigned
-SRR7780684	unknown	5530	1751	3677	98	0	4	1077	1536	255	0	1651	3506	94	1645	3356	1631	3254	116	4885
-SRR7780713	unknown	5271	1	4635	628	2	5	1431	1431	0	0	1	4376	607	1	3804	0	2245	1560	2245

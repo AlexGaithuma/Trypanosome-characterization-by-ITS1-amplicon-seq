@@ -24,9 +24,21 @@
 
 > Refined v3.0.0: native computational validation completed on eight real paired-end libraries. Research use only.
 
-## Refined v3.0.0 validation
+## Version 3.0.0 at a glance
 
-This branch integrates the Kafue pilot's two additional candidate recovery modes after baseline fragment classification. All 427 published ASVs (MK131764–MK132190) remain excluded from the production database. The frozen 205-reference panel is unchanged; the exact reference subset used by the held-out mock test is permitted. Other custom reference panels are not yet validated for this rescue implementation.
+[**Download the stable release**](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/releases/latest) · [Scientific methods](docs/SCIENCE.md) · [Validation results](RELEASE_STATUS.md)
+
+| Real input read pairs | Baseline candidates | Refined candidates | Additional candidates |
+|---:|---:|---:|---:|
+| 39,295 | 9,468 | 21,441 | 11,973 |
+
+These are candidate DNA fragments from eight Kafue libraries, not confirmed infections or a diagnostic sensitivity estimate.
+
+<details>
+<summary>Detailed validation and reference scope</summary>
+
+
+Version 3.0.0 includes two additional candidate recovery modes after baseline fragment classification. All 427 published ASVs (MK131764–MK132190) remain excluded from the production database. The frozen 205-reference panel is unchanged; the exact reference subset used by the held-out mock test is permitted. Other custom reference panels are not yet validated for this rescue implementation.
 
 Native BLAST+ pilot on eight real Kafue libraries: 39,295 pairs, 9,468 baseline target-labelled fragments, 1,778 partial-reference rescues and 10,195 joint-mate rescues, 21,441 total. The held-out in-silico specificity challenge returned 144/144 non-target tests, 2/2 artifacts and 3/3 real regression cases passed. These are computational results, not clinical sensitivity/specificity. No target signal is not confirmed absence of infection. Single-fragment evidence is retained and reported as trace review.
 
@@ -35,6 +47,8 @@ The integrated Snakemake workflow passed all 15 steps on the eight Kafue librari
 CORES=8 bash Run.sh --reads /path/to/Kafue/raw_reads --profile aits --out /path/to/new_results
 ```
 The Kafue observed AITSF variant uses two spacer bases. Read other datasets with the actual laboratory primer sequences and spacer settings. Results include the unchanged baseline `fragment_evidence_refined/`, new `fragment_evidence_sensitive/summary.tsv`, `rescued_fragments.tsv` and `taxon_evidence.tsv`, and the comprehensive report in `visual_results/report.html`. ASV generation and LULU are unchanged; fragment detection and ASV counts are not summed together. The original ASV-oriented basic report remains separate.
+
+</details>
 
 ## 1. What does this software do?
 
@@ -54,31 +68,28 @@ flowchart TD
     B --> C["🔵 Discover variants<br/>fastp · Cutadapt · VSEARCH"]
     B --> D["🟠 Recover fragment evidence<br/>Primer trimming · adaptive mate analysis"]
     C --> E["BLAST+ identification<br/>Taxon-compatible LULU curation"]
-    D --> F["Competitive BLAST+<br/>Mate agreement · taxon assignment"]
+    D --> F["Competitive BLAST+<br/>Baseline · partial-reference · joint-mate rescue"]
     R[("ITS1 reference library")] --> E
     R --> F
     E --> G["📊 Results & control review<br/>Taxa · fragment counts · ASVs · QC"]
     F --> G
-    G -.-> H["🚀 v4 planned<br/>More sequencing platforms · interactive reports · metadata"]
     classDef input fill:#56B4E9,color:#102536,stroke:#0072B2
     classDef variant fill:#0072B2,color:#fff,stroke:#004B78
     classDef fragment fill:#E69F00,color:#17212b,stroke:#986600
     classDef reference fill:#CC79A7,color:#17212b,stroke:#8B416B
     classDef output fill:#009E73,color:#fff,stroke:#00694D
-    classDef planned fill:#EEEEEE,color:#333,stroke:#666,stroke-dasharray:5 4
     class A,B input
     class C,E variant
     class D,F fragment
     class R reference
     class G output
-    class H planned
 ```
 
 | 🔵 Discover | 🟠 Recover | 🟢 Interpret |
 |---|---|---|
 | Representative variants, denoising and chimera screening | Original paired and informative partial reads | Taxonomic evidence, controls and uncertainty |
 
-Variant and fragment counts are complementary, not additive. Fragment percentages are not parasite abundance. Interpret non-detection in the context of assay performance and sample quality (see Section 8). Dashed grey indicates planned, unvalidated v4 features.
+Variant and fragment counts are complementary, not additive. Fragment percentages are not parasite abundance. Interpret non-detection in the context of assay performance and sample quality (see Section 8).
 
 ## 2. What do I need?
 
@@ -238,7 +249,7 @@ Open samples.tsv in Excel, LibreOffice Calc or a plain text editor. Select **Tab
 
 The manifest initially labels samples unknown. Edit the roles to reflect your experiment. Do not label a sample negative merely because you expect no infection.
 
-For future metadata-based reporting, keep a separate table of sample ID, host, location, date, treatment and other relevant fields. General-purpose metadata analysis is not yet implemented. Do not add invented metadata.
+For metadata-based reporting, keep a separate tab-separated table with a unique `sample` column and actual host, location, date, treatment or other attributes. The graphical report supports supplied metadata; do not invent missing values. See the report script's `--help` for supported options.
 
 > [!IMPORTANT]
 > Check that all seven columns are present, sample IDs are unique, paths exist, every R1 has the correct R2, and primer sequences match your experiment. Use absolute paths in the current launcher.
@@ -300,7 +311,7 @@ From the software directory:
 CORES=8 bash Run.sh --samples samples.tsv
 ```
 
-This uses samples.tsv and writes to results in your current directory by default. The simplified real-read launcher passed the eight-library Kafue end-to-end test. The original study launcher is preserved as Reproduce_study.sh.
+This uses samples.tsv and writes to results in your current directory by default. The simplified real-read launcher passed the eight-library Kafue end-to-end test. Historical study reproduction and RC6 upgrade utilities are preserved in the [original release source](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/tree/2aaaab5f67fa325bdd842917b34837993f3c1b94). They are not current entry points.
 
 ## 8. Open and understand your results
 
@@ -374,7 +385,7 @@ The original v3.0.0 computational benchmark recovered 150/150 simulated held-out
 - Frøslev et al. (2017). Algorithm for post-clustering curation of DNA amplicon data yields reliable biodiversity estimates. [Nature Communications](https://doi.org/10.1038/s41467-017-01312-x) · [Software](https://github.com/tobiasgf/lulu)
 - Mölder et al. (2021). Sustainable data analysis with Snakemake. [F1000Research](https://doi.org/10.12688/f1000research.29032.2) · [Software](https://snakemake.readthedocs.io/)
 
-See [scientific methods](docs/SCIENCE.md), [reference provenance](references/README.md) and [computational acceptance](RELEASE_STATUS.md). Historical study reproduction and upgrade procedures belong in separate documentation.
+See [scientific methods](docs/SCIENCE.md), [reference provenance](references/README.md) and [computational acceptance](RELEASE_STATUS.md). Earlier development experiments, figures, original scripts and migration utilities are preserved in the [immutable release source](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/tree/2aaaab5f67fa325bdd842917b34837993f3c1b94) for reproducibility. Use `Run.sh` for new analyses.
 
 ## 10. Troubleshooting and glossary
 

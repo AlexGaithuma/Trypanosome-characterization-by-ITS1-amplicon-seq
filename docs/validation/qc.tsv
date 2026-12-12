@@ -1,7 +1,0 @@
-sample	role	input_pairs	fastp_merged	fastp_unmerged_pairs	fastp_forward_orphans	fastp_reverse_orphans	fastp_discarded_pairs	unknown_insert_pairs	insert_size_evaluated_pairs	insert_size_peak	insert_size_short_pairs	merged_primer_pass	partial_primer_pass	orphan_primer_pass	merged_ee_pass	partial_ee_pass	assigned_merged	assigned_partial	unassigned_after_ee	total_assigned
-ZW102_S232_L001	unknown	1104	4	297	33	0	770	89	336	56	246	3	286	25	3	304	0	102	205	102
-ZW13_S187_L001	unknown	2374	68	530	40	1	1735	199	768	56	551	42	472	5	42	474	0	342	174	342
-ZW151_S280_L001	unknown	4	0	4	0	0	0	4	4	0	0	0	0	0	0	0	0	0	0	0
-ZW46_S202_L001	unknown	4358	201	128	36	0	3993	64	1280	56	1158	182	103	14	182	112	156	0	138	156
-ZW69_S193_L001	unknown	5260	1035	659	84	0	3482	190	1420	56	957	971	610	32	971	633	883	417	304	1300
-ZW77_S194_L001	unknown	4901	538	447	48	0	3868	149	1280	56	1007	479	392	12	479	396	427	251	197	678

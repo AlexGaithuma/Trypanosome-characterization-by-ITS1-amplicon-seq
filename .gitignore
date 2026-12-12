@@ -3,3 +3,9 @@ __pycache__/
 results/
 samples.tsv
 *.log
+
+# Default teaching and simulated example outputs
+kafue_example/
+example_test/
+example_results/
+*.pyc

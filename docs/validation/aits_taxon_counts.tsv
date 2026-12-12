@@ -1,4 +1,0 @@
-sample	role	taxon	merged_fragments	partial_fragments	total_fragments	status	control_status
-SRR7780684	unknown	Trypanosoma godfreyi	1608	3148	4756	candidate_uncontrolled	not_labelled
-SRR7780684	unknown	Unresolved	23	106	129	unresolved_or_nontarget	not_labelled
-SRR7780713	unknown	Trypanosoma congolense	0	2245	2245	candidate_uncontrolled	not_labelled

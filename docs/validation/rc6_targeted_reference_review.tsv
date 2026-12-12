@@ -1,5 +1,0 @@
-variant	length_bp	assigned_fragments	independent_accession	identity_percent	query_coverage_percent	interpretation
-merged_68cbd03a89e6fc0c191bad0a	166	112	KM391825.1	96.386	100	independent_T_vivax_support
-merged_ce7e6b7596ce12980332b1a0	166	569	KM391825.1	96.364	99	independent_T_vivax_support
-merged_708107f6dce06c20b87e8e03	118	269	LC492128.1	98.750	68	insufficient_coverage_unresolved
-merged_f21057e3213b3e7c0597a1da	182	29	OZ575132.1	97.253	100	likely_host_genomic_amplification
