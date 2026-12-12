@@ -30,7 +30,7 @@ This branch integrates the Kafue pilot's two additional candidate recovery modes
 
 Native BLAST+ pilot on eight real Kafue libraries: 39,295 pairs, 9,468 baseline target-labelled fragments, 1,778 partial-reference rescues and 10,195 joint-mate rescues, 21,441 total. The held-out in-silico specificity challenge returned 144/144 non-target tests, 2/2 artifacts and 3/3 real regression cases passed. These are computational results, not clinical sensitivity/specificity. No target signal is not confirmed absence of infection. Single-fragment evidence is retained and reported as trace review.
 
-The new Snakemake integration is awaiting the end-to-end Kafue regression test. Run from the refinement branch with the existing trypits environment:
+The integrated Snakemake workflow passed all 15 steps on the eight Kafue libraries on 2026-12-11 (7 min 27 s reported runtime). All eight fragment summaries reproduced the pilot exactly, and the graphical HTML report was generated. The same real dataset is the intended bundled example. To analyze the original reads directly with the existing trypits environment:
 ```bash
 CORES=8 bash Run.sh --reads /path/to/Kafue/raw_reads --profile aits --out /path/to/new_results
 ```
@@ -118,10 +118,10 @@ A starting estimate for a small teaching example is 4 CPU threads, 8 GB RAM and 
 
 Install [Miniforge](https://github.com/conda-forge/miniforge) for your Linux architecture using its official instructions. Close and reopen your terminal after installation. Check that `conda --version` works.
 
-Download the [development ZIP](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/archive/refs/heads/development/v4.0.0.zip) or use Git:
+Download the [development ZIP](https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq/archive/refs/heads/development/v3.0-refined.zip) or use Git:
 
 ```bash
-git clone --branch development/v4.0.0 https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq.git
+git clone --branch development/v3.0-refined https://github.com/AlexGaithuma/Trypanosome-characterization-by-ITS1-amplicon-seq.git
 cd Trypanosome-characterization-by-ITS1-amplicon-seq
 ```
 
@@ -155,7 +155,7 @@ The integrated environment was successfully installed and tested on Linux x86-64
 bash Run.sh --example
 ```
 
-The example extracts the bundled real paired-end reads, generates the sample sheet using the historical Zimbabwe primer profile and runs both analytical pathways with the bundled reference database. Open `example_results/results/visual_results/report.html` in your browser. The new launcher awaits end-to-end testing; the historical primer configuration must be confirmed against the bundled reads. For the previously validated simulated control test, run `bash Run.sh --mock`.
+The example uses `Kafue_Raw_Pilot.tar` (8 real paired-end libraries from [SRP159480](https://www.ncbi.nlm.nih.gov/sra/?term=SRP159480), 16 original ENA FASTQ files, 39,295 read pairs). The launcher verifies the archive SHA256 and each ENA MD5 checksum, extracts the reads, uses the observed AITSF variant/AITSR primer profile with two spacer bases, runs the full workflow, and compares the results with `tests/kafue_expected.tsv`. Open `kafue_example/results/visual_results/report.html`. Expected recovery: 9,468 baseline, 1,778 partial-reference and 10,195 divergent paired-mate candidates (21,441 total). K44 retains a single trace candidate; K75 has no detected target evidence, not a confirmed negative. The new example wrapper has been checked for archive preparation and expected-count comparison; a fresh clone test awaits inclusion of the exact archive. For the simulated control test, run `bash Run.sh --mock`.
 
 ## 6. Prepare your own samples
 
@@ -304,7 +304,7 @@ This uses samples.tsv and writes to results in your current directory by default
 
 ## 8. Open and understand your results
 
-The restored graphical reporting engine was tested directly on the completed 130-library bundled example (106,479 input pairs; 10,407 target-labelled fragments). To generate the enhanced report from existing completed results without rerunning analysis, use `bash Run.sh --report-only example_results/results`. Use this only when the enhanced report does not already exist. Automatic Snakemake integration awaits execution verification.
+Automatic graphical reporting passed the eight-library Kafue end-to-end workflow on 2026-12-11. To generate the enhanced report from completed results without rerunning analysis, use `bash Run.sh --report-only kafue_example/results`. Use this only when the enhanced report does not already exist.
 
 Open `results/visual_results/report.html` in a browser. The original basic report remains at `results/report.html`.
 

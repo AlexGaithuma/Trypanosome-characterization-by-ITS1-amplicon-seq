@@ -20,13 +20,11 @@ case "${1:-}" in
     ;;
   --example)
     [[ $# -le 2 ]] || { usage >&2; exit 2; }
-    dest="$(realpath -m -- "${2:-example_results}")"
-    mkdir -p "$dest"
-    command -v unrar >/dev/null || { echo "Activate trypits; update the environment with conda env update -f environment.yml." >&2; exit 1; }
-    [[ -f "$ROOT/Sample_Reads.rar" ]] || { echo "Bundled Sample_Reads.rar is missing." >&2; exit 1; }
-    mkdir -p "$dest/reads"
-    unrar x -o- "$ROOT/Sample_Reads.rar" "$dest/reads/"
-    exec bash "$ROOT/Run.sh" --reads "$dest/reads" --profile zimbabwe --out "$dest/results"
+    dest="$(realpath -m -- "${2:-kafue_example}")"
+    python "$ROOT/tests/kafue_example.py" prepare "$ROOT/Kafue_Raw_Pilot.tar" "$dest/reads"
+    bash "$ROOT/Run.sh" --reads "$dest/reads" --profile aits --out "$dest/results"
+    python "$ROOT/tests/kafue_example.py" check "$dest/results/fragment_evidence_sensitive/summary.tsv"
+    printf '\nPASS: complete Kafue example; report: %s/results/visual_results/report.html\n' "$dest"
     ;;
   --reads)
     [[ $# -ge 2 ]] || { usage >&2; exit 2; }
